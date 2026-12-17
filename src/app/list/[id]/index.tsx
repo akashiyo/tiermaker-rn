@@ -1,22 +1,30 @@
-import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Stack,
+  useLocalSearchParams,
+  usePreventRemove,
+  useRouter,
+} from "expo-router";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { DragProvider, useDrag } from '@/components/editor/drag-context';
-import { DragGhost } from '@/components/editor/drag-ghost';
-import { EditorSheet, type EditorSheetState } from '@/components/editor/editor-sheet';
-import { TierRow } from '@/components/editor/tier-row';
-import { UnrankedTray } from '@/components/editor/unranked-tray';
-import { SaveStatus } from '@/components/save-status';
-import { Button } from '@/components/ui/button';
-import { StateView } from '@/components/ui/state-view';
-import { useToast } from '@/components/ui/toast';
-import { LIMITS } from '@/constants/limits';
-import { Colors, MaxContentWidth, Spacing, Type } from '@/constants/theme';
-import { confirmAsync } from '@/lib/confirm';
-import { moveItem, moveTier } from '@/lib/tierlist';
-import type { TierList } from '@/lib/types';
-import { useTierLists } from '@/state/tier-lists-context';
+import { DragProvider, useDrag } from "@/components/editor/drag-context";
+import { DragGhost } from "@/components/editor/drag-ghost";
+import {
+  EditorSheet,
+  type EditorSheetState,
+} from "@/components/editor/editor-sheet";
+import { TierRow } from "@/components/editor/tier-row";
+import { UnrankedTray } from "@/components/editor/unranked-tray";
+import { SaveStatus } from "@/components/save-status";
+import { Button } from "@/components/ui/button";
+import { StateView } from "@/components/ui/state-view";
+import { useToast } from "@/components/ui/toast";
+import { LIMITS } from "@/constants/limits";
+import { Colors, MaxContentWidth, Spacing, Type } from "@/constants/theme";
+import { confirmAsync } from "@/lib/confirm";
+import { moveItem, moveTier } from "@/lib/tierlist";
+import type { TierList } from "@/lib/types";
+import { useTierLists } from "@/state/tier-lists-context";
 
 export default function EditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,50 +35,60 @@ export default function EditorScreen() {
   const toast = useToast();
   const list = id ? getList(id) : undefined;
 
-  const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const goHome = () =>
+    router.canGoBack() ? router.back() : router.replace("/");
 
   // Edits autosave instantly; only warn if the last save failed.
-  const disablePrevention = usePreventRemove(saveState === 'error' && !deleting, ({ repeat }) => {
-    void confirmAsync({
-      title: 'Vos dernières modifications ne sont pas enregistrées',
-      message:
-        'L’enregistrement sur cet appareil a échoué. Si vous quittez, les modifications restent en mémoire et vous pourrez réessayer depuis l’accueil, mais elles seront perdues si l’app est fermée.',
-      confirmText: 'Quitter quand même',
-      cancelText: 'Rester',
-      destructive: true,
-    }).then((leave) => {
-      if (leave) repeat();
-    });
-  });
+  const disablePrevention = usePreventRemove(
+    saveState === "error" && !deleting,
+    ({ repeat }) => {
+      void confirmAsync({
+        title: "Vos dernières modifications ne sont pas enregistrées",
+        message:
+          "L’enregistrement sur cet appareil a échoué. Si vous quittez, les modifications restent en mémoire et vous pourrez réessayer depuis l’accueil, mais elles seront perdues si l’app est fermée.",
+        confirmText: "Quitter quand même",
+        cancelText: "Rester",
+        destructive: true,
+      }).then((leave) => {
+        if (leave) repeat();
+      });
+    },
+  );
 
-  if (status === 'loading' || deleting) {
+  if (status === "loading" || deleting) {
     return <StateView kind="loading" title="Ouverture de la liste…" />;
   }
 
   if (!list) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Introuvable' }} />
+        <Stack.Screen options={{ title: "Introuvable" }} />
         <StateView
           kind="error"
           icon="search"
           title="Liste introuvable"
-          message={status === 'error' ? 'Vos listes n’ont pas pu être chargées.' : 'Elle a peut-être été supprimée.'}
+          message={
+            status === "error"
+              ? "Vos listes n’ont pas pu être chargées."
+              : "Elle a peut-être été supprimée."
+          }
           actions={<Button label="Retour à mes listes" onPress={goHome} />}
         />
       </>
     );
   }
 
-  const update = (updater: (l: TierList) => TierList) => updateList(list.id, updater);
+  const update = (updater: (l: TierList) => TierList) =>
+    updateList(list.id, updater);
 
   const onDeleteList = async () => {
     const ok = await confirmAsync({
       title: `Supprimer « ${list.title} » ?`,
-      message: 'La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.',
-      confirmText: 'Supprimer',
+      message:
+        "La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.",
+      confirmText: "Supprimer",
       destructive: true,
-      icon: 'delete',
+      icon: "delete",
     });
     if (!ok) return;
     setSheet(null);
@@ -84,7 +102,7 @@ export default function EditorScreen() {
     <>
       <Stack.Screen
         options={{
-          title: '',
+          title: "",
           headerRight: () => (
             <Button
               label="Options"
@@ -92,22 +110,31 @@ export default function EditorScreen() {
               variant="ghost"
               size="sm"
               accessibilityLabel="Options de la liste"
-              onPress={() => setSheet({ kind: 'menu' })}
+              onPress={() => setSheet({ kind: "menu" })}
             />
           ),
         }}
       />
       <DragProvider
         list={list}
-        onDrop={(itemId, to, index) => update((l) => moveItem(l, itemId, to, index))}
-        onPressItem={(itemId) => setSheet({ kind: 'item', itemId })}
+        onDrop={(itemId, to, index) =>
+          update((l) => moveItem(l, itemId, to, index))
+        }
+        onPressItem={(itemId) => setSheet({ kind: "item", itemId })}
       >
         <EditorBody
           list={list}
-          onEditTier={(tierId) => setSheet({ kind: 'tier', tierId })}
-          onMoveTier={(tierId, direction) => update((l) => moveTier(l, tierId, direction))}
-          onAddTier={() => setSheet({ kind: 'addTier' })}
-          onEditItems={() => router.push({ pathname: '/list/[id]/items', params: { id: list.id } })}
+          onEditTier={(tierId) => setSheet({ kind: "tier", tierId })}
+          onMoveTier={(tierId, direction) =>
+            update((l) => moveTier(l, tierId, direction))
+          }
+          onAddTier={() => setSheet({ kind: "addTier" })}
+          onEditItems={() =>
+            router.push({
+              pathname: "/list/[id]/items",
+              params: { id: list.id },
+            })
+          }
         />
       </DragProvider>
       <EditorSheet
@@ -115,7 +142,9 @@ export default function EditorScreen() {
         list={list}
         setState={setSheet}
         update={update}
-        onEditItems={() => router.push({ pathname: '/list/[id]/items', params: { id: list.id } })}
+        onEditItems={() =>
+          router.push({ pathname: "/list/[id]/items", params: { id: list.id } })
+        }
         onDeleteList={() => void onDeleteList()}
         onNotify={toast.show}
       />
@@ -138,10 +167,22 @@ function EditorBody({
   onEditItems: () => void;
 }) {
   const { attachRoot, onRootLayout, scroll } = useDrag();
-  const { attach, attachViewport, enabled, onScroll, onContentSizeChange, onLayout } = scroll;
+  const {
+    attach,
+    attachViewport,
+    enabled,
+    onScroll,
+    onContentSizeChange,
+    onLayout,
+  } = scroll;
 
   return (
-    <View ref={(v) => attachRoot(v)} onLayout={() => onRootLayout()} collapsable={false} style={styles.root}>
+    <View
+      ref={(v) => attachRoot(v)}
+      onLayout={() => onRootLayout()}
+      collapsable={false}
+      style={styles.root}
+    >
       <SaveStatus />
       <View
         ref={(v) => attachViewport(v)}
@@ -157,10 +198,16 @@ function EditorBody({
           onContentSizeChange={(w, h) => onContentSizeChange(w, h)}
           contentContainerStyle={styles.content}
         >
-          <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
+          <Text
+            style={styles.title}
+            accessibilityRole="header"
+            numberOfLines={2}
+          >
             {list.title}
           </Text>
-          <Text style={styles.hint}>Appui long sur un élément pour le glisser. Touche-le pour le déplacer, le renommer ou le supprimer.</Text>
+          <Text style={styles.hint}>
+            Appui long = glisser. Appui simple = modifier.
+          </Text>
           <View style={styles.table}>
             {list.tiers.map((tier, index) => (
               <TierRow
@@ -199,12 +246,24 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
-    width: '100%',
+    width: "100%",
     maxWidth: MaxContentWidth,
-    alignSelf: 'center',
+    alignSelf: "center",
   },
-  title: { ...Type.title, color: Colors.ink, textAlign: 'center', paddingHorizontal: Spacing.lg },
-  hint: { ...Type.small, color: Colors.inkMuted, textAlign: 'center', marginTop: 2, marginBottom: Spacing.md, paddingHorizontal: Spacing.lg },
+  title: {
+    ...Type.title,
+    color: Colors.ink,
+    textAlign: "center",
+    paddingHorizontal: Spacing.lg,
+  },
+  hint: {
+    ...Type.small,
+    color: Colors.inkMuted,
+    textAlign: "center",
+    marginTop: 2,
+    marginBottom: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+  },
   // Edge-to-edge tier table with black grid lines.
   table: { borderLeftWidth: 2, borderRightWidth: 2, borderColor: Colors.grid },
   addTier: { marginTop: Spacing.md, marginHorizontal: Spacing.lg },

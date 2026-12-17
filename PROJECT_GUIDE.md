@@ -56,7 +56,7 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 1. Enter a **title** (required, up to 60 characters).
 2. Add **items one by one** in the "New item" card: type a **name** (required, up to 40 characters) and optionally **pick an image** (tap the tile or the image button; a square crop opens). The preview tile shows the picture, or the name when there's no image. Tap **Add item** (or press Enter). Added items appear above as tiles with an X button to remove them (at least 1, up to 200 items).
 3. **Quick add** (collapsed by default): type several names, one per line, to add them without images.
-4. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates.
+4. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates. The sample-pack card can be closed with its X button; this is remembered on the device, and a small "Show sample packs" link brings it back.
 5. Duplicates are refused regardless of case, extra spaces, or accents, so "Café" and "cafe " count as the same item. The quick-add hint shows what will be skipped: blanks, duplicates, over-long names, or items over the limit.
 6. Tap **Create tier list** (if a name is still typed in the "New item" card, the app asks you to add or clear it first). You go straight to the editor, and every item starts in **Unranked**.
 
@@ -196,7 +196,8 @@ TierMaker/
     │   ├── confirm.ts       # confirmAsync() + store read by ConfirmHost (in-app dialog, all platforms)
     │   └── __tests__/       # unit tests (node:test)
     └── state/
-        └── tier-lists-context.tsx  # app state: load, autosave queue, save status
+        ├── tier-lists-context.tsx  # app state: load, autosave queue, save status
+        └── use-dismissed.ts        # remembers closed hints/blocks (AsyncStorage)
 ```
 
 ### Which file controls what

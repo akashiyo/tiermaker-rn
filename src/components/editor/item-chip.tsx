@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { Image } from 'expo-image';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   GestureDetector,
@@ -9,6 +10,7 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Colors, TILE_SIZE } from '@/constants/theme';
+import { imageUri } from '@/lib/item-images';
 import type { TierItem } from '@/lib/types';
 
 import { useDrag } from './drag-context';
@@ -22,13 +24,48 @@ interface ItemChipProps {
   containerLabel: string;
 }
 
-/** Square tile, shared by real items and the floating drag ghost. */
-export function ChipFace({ label, lifted }: { label: string; lifted?: boolean }) {
+interface ChipFaceProps {
+  label: string;
+  /** Stored image file name; when set (and loadable) the tile shows the picture. */
+  image?: string;
+  lifted?: boolean;
+  /** Edge length; defaults to TILE_SIZE. */
+  size?: number;
+}
+
+/**
+ * Square tile, shared by real items, the floating drag ghost, and previews.
+ * With an image: the picture fills the square (center-cropped, "cover").
+ * Without one, or if the file can't be loaded: the item's name.
+ */
+export function ChipFace({ label, image, lifted, size = TILE_SIZE }: ChipFaceProps) {
+  const uri = image ? imageUri(image) : null;
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const showImage = uri !== null && failedUri !== uri;
+  const small = size < TILE_SIZE;
+
   return (
-    <View style={[styles.tile, lifted && styles.lifted]}>
-      <Text style={styles.text} numberOfLines={4} adjustsFontSizeToFit minimumFontScale={0.7}>
-        {label}
-      </Text>
+    <View style={[styles.tile, { width: size, height: size }, showImage && styles.tileImage, lifted && styles.lifted]}>
+      {showImage ? (
+        <Image
+          source={{ uri }}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          recyclingKey={uri}
+          transition={0}
+          accessible={false}
+          onError={() => setFailedUri(uri)}
+        />
+      ) : (
+        <Text
+          style={[styles.text, small && styles.textSmall]}
+          numberOfLines={small ? 3 : 4}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+        >
+          {label}
+        </Text>
+      )}
     </View>
   );
 }
@@ -108,7 +145,7 @@ export function ItemChip({ item, containerLabel }: ItemChipProps) {
           if (e.nativeEvent.actionName === 'activate') pressItem(itemId);
         }}
       >
-        <ChipFace label={item.label} />
+        <ChipFace label={item.label} image={item.image} />
       </View>
     </GestureDetector>
   );
@@ -116,9 +153,8 @@ export function ItemChip({ item, containerLabel }: ItemChipProps) {
 
 const styles = StyleSheet.create({
   tile: {
-    width: TILE_SIZE,
-    height: TILE_SIZE,
     padding: 4,
+    overflow: 'hidden',
     backgroundColor: Colors.tile,
     alignItems: 'center',
     justifyContent: 'center',
@@ -132,6 +168,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 10,
   },
+  tileImage: { padding: 0, backgroundColor: Colors.surfaceMuted },
+  textSmall: { fontSize: 10, lineHeight: 12 },
   text: { fontSize: 13, lineHeight: 16, fontWeight: '700', color: Colors.tileInk, textAlign: 'center' },
   placeholder: { opacity: 0.25 },
 });

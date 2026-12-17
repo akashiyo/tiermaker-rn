@@ -18,6 +18,7 @@ import {
   useState,
 } from 'react';
 
+import { deleteItemImages, deleteOrphanItemImages } from '@/lib/item-images';
 import {
   backupAndResetStorage,
   errorText,
@@ -25,8 +26,8 @@ import {
   saveTierLists,
   StorageReadError,
 } from '@/lib/storage';
-import { createTierList } from '@/lib/tierlist';
-import type { ListId, TierList } from '@/lib/types';
+import { createTierList, referencedImages } from '@/lib/tierlist';
+import type { ListId, NewItem, TierList } from '@/lib/types';
 
 export type LoadStatus = 'loading' | 'ready' | 'error';
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -44,7 +45,7 @@ interface TierListsContextValue {
   startFresh: () => Promise<void>;
   getList: (id: ListId) => TierList | undefined;
   /** Returns null if lists haven't loaded (writing would overwrite data). */
-  createList: (input: { title: string; itemLabels: readonly string[] }) => TierList | null;
+  createList: (input: { title: string; itemLabels: readonly (string | NewItem)[] }) => TierList | null;
   /** Applies a pure updater (see lib/tierlist.ts) and autosaves. */
   updateList: (id: ListId, updater: (list: TierList) => TierList) => void;
   deleteList: (id: ListId) => void;
@@ -69,10 +70,15 @@ export function TierListsProvider({ children }: { children: ReactNode }) {
   // never be followed by an empty write that would wipe the user's data.
   const loaded = useRef(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Image files that lost their last reference; deleted only after a
+  // successful write so stored data never points at a missing file.
+  const unreferencedImages = useRef(new Set<string>());
 
   const applyLoaded = useCallback((stored: TierList[]) => {
     listsRef.current = stored;
     loaded.current = true;
+    // Remove image files left behind by crashes or discarded forms.
+    deleteOrphanItemImages(referencedImages(stored));
     setLists(stored);
     setLoadError(null);
     setStatus('ready');
@@ -129,6 +135,12 @@ export function TierListsProvider({ children }: { children: ReactNode }) {
         dirty.current = false;
         await saveTierLists(listsRef.current);
       }
+      if (unreferencedImages.current.size > 0) {
+        const stillUsed = referencedImages(listsRef.current);
+        const toDelete = [...unreferencedImages.current].filter((name) => !stillUsed.has(name));
+        unreferencedImages.current.clear();
+        deleteItemImages(toDelete);
+      }
       setSaveError(null);
       setSaveState('saved');
       savedTimer.current = setTimeout(() => setSaveState('idle'), 1500);
@@ -144,6 +156,9 @@ export function TierListsProvider({ children }: { children: ReactNode }) {
   const commit = useCallback(
     (next: TierList[]): boolean => {
       if (!loaded.current) return false;
+      const before = referencedImages(listsRef.current);
+      const after = referencedImages(next);
+      for (const name of before) if (!after.has(name)) unreferencedImages.current.add(name);
       listsRef.current = next;
       setLists(next);
       dirty.current = true;
@@ -156,7 +171,7 @@ export function TierListsProvider({ children }: { children: ReactNode }) {
   const getList = useCallback((id: ListId) => lists.find((l) => l.id === id), [lists]);
 
   const createList = useCallback(
-    (input: { title: string; itemLabels: readonly string[] }) => {
+    (input: { title: string; itemLabels: readonly (string | NewItem)[] }) => {
       const list = createTierList(input);
       return commit([list, ...listsRef.current]) ? list : null;
     },

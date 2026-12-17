@@ -22,7 +22,7 @@ export function DragGhost({ list }: { list: TierList }) {
 
   return (
     <Animated.View pointerEvents="none" style={[styles.ghost, style]} importantForAccessibility="no-hide-descendants">
-      <ChipFace label={item.label} lifted />
+      <ChipFace label={item.label} image={item.image} lifted />
       <View style={[styles.badge, !hoverZone && styles.badgeIdle]}>
         <Text style={styles.badgeText}>{hoverZone ? `→ ${containerLabel(list, hoverZone)}` : 'Release to cancel'}</Text>
       </View>

@@ -8,6 +8,7 @@ import { createId } from './ids.ts';
 import {
   type ContainerId,
   type ItemId,
+  type NewItem,
   type Tier,
   type TierId,
   type TierItem,
@@ -17,22 +18,27 @@ import {
 } from './types.ts';
 import { normalizeLabel } from './validation.ts';
 
+/** Safe image file names only (no paths), e.g. "img_lx2k9a01f3k2zq.jpg". */
+export const IMAGE_NAME_PATTERN = /^[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/i;
+
 function touch(list: TierList, now = Date.now()): TierList {
   return { ...list, updatedAt: Math.max(now, list.updatedAt + 1) };
 }
 
 export function createTierList(input: {
   title: string;
-  itemLabels: readonly string[];
+  /** Plain labels, or labels with an imported image. */
+  itemLabels: readonly (string | NewItem)[];
   tiers?: readonly TierPreset[];
   now?: number;
 }): TierList {
   const now = input.now ?? Date.now();
   const items: Record<ItemId, TierItem> = {};
   const unrankedIds: ItemId[] = [];
-  for (const raw of input.itemLabels) {
+  for (const entry of input.itemLabels) {
     const id = createId('item');
-    items[id] = { id, label: normalizeLabel(raw) };
+    const { label, image } = typeof entry === 'string' ? { label: entry, image: undefined } : entry;
+    items[id] = image ? { id, label: normalizeLabel(label), image } : { id, label: normalizeLabel(label) };
     unrankedIds.push(id);
   }
   return {
@@ -135,13 +141,15 @@ export function resetPlacements(list: TierList): TierList {
 
 // ---------------------------------------------------------------- items
 
-export function addItems(list: TierList, labels: readonly string[]): TierList {
-  if (labels.length === 0) return list;
+/** Adds items (plain labels, or labels with an image) to the end of Unranked. */
+export function addItems(list: TierList, entries: readonly (string | NewItem)[]): TierList {
+  if (entries.length === 0) return list;
   const items = { ...list.items };
   const newIds: ItemId[] = [];
-  for (const raw of labels) {
+  for (const entry of entries) {
     const id = createId('item');
-    items[id] = { id, label: normalizeLabel(raw) };
+    const { label, image } = typeof entry === 'string' ? { label: entry, image: undefined } : entry;
+    items[id] = image ? { id, label: normalizeLabel(label), image } : { id, label: normalizeLabel(label) };
     newIds.push(id);
   }
   return touch({ ...list, items, unrankedIds: [...list.unrankedIds, ...newIds] });
@@ -152,6 +160,23 @@ export function renameItem(list: TierList, itemId: ItemId, label: string): TierL
   const clean = normalizeLabel(label);
   if (!item || !clean || clean === item.label) return list;
   return touch({ ...list, items: { ...list.items, [itemId]: { ...item, label: clean } } });
+}
+
+/** Sets (or with `undefined`, removes) an item's image file name. */
+export function setItemImage(list: TierList, itemId: ItemId, image: string | undefined): TierList {
+  const item = list.items[itemId];
+  if (!item || item.image === image) return list;
+  const next: TierItem = image ? { ...item, image } : { id: item.id, label: item.label };
+  return touch({ ...list, items: { ...list.items, [itemId]: next } });
+}
+
+/** Every image file name referenced by any item in `lists`. */
+export function referencedImages(lists: readonly TierList[]): Set<string> {
+  const names = new Set<string>();
+  for (const list of lists) {
+    for (const item of Object.values(list.items)) if (item.image) names.add(item.image);
+  }
+  return names;
 }
 
 export function removeItem(list: TierList, itemId: ItemId): TierList {
@@ -275,7 +300,11 @@ export function repairTierList(raw: unknown): TierList | null {
   if (isRecord(raw.items)) {
     for (const [key, value] of Object.entries(raw.items)) {
       if (isRecord(value) && typeof value.label === 'string' && normalizeLabel(value.label)) {
-        items[key] = { id: key, label: normalizeLabel(value.label) };
+        const image =
+          typeof value.image === 'string' && IMAGE_NAME_PATTERN.test(value.image) ? value.image : undefined;
+        items[key] = image
+          ? { id: key, label: normalizeLabel(value.label), image }
+          : { id: key, label: normalizeLabel(value.label) };
       }
     }
   }

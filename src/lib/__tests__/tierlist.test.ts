@@ -10,6 +10,7 @@ import {
   moveItem,
   moveTier,
   recolorTier,
+  referencedImages,
   removeItem,
   removeTier,
   renameItem,
@@ -17,6 +18,7 @@ import {
   renameTier,
   repairTierList,
   resetPlacements,
+  setItemImage,
 } from '../tierlist.ts';
 import { type TierList, UNRANKED } from '../types.ts';
 
@@ -164,5 +166,40 @@ describe('repairTierList', () => {
     assert.deepEqual(repaired.unrankedIds, ['c']);
     assert.equal(repaired.updatedAt, 5);
     assertConsistent(repaired);
+  });
+});
+
+describe('images', () => {
+  test('items can carry an image file name and fall back to label-only', () => {
+    let list = addItems(sample(), [{ label: 'Cat', image: 'img_abc.jpg' }, 'Dog']);
+    const cat = idOf(list, 'Cat');
+    const dog = idOf(list, 'Dog');
+    assert.equal(list.items[cat].image, 'img_abc.jpg');
+    assert.equal(list.items[dog].image, undefined);
+    assert.deepEqual([...referencedImages([list])], ['img_abc.jpg']);
+
+    list = setItemImage(list, dog, 'img_dog.png');
+    list = setItemImage(list, cat, undefined);
+    assert.equal('image' in list.items[cat], false, 'removed image leaves a plain item');
+    assert.deepEqual([...referencedImages([list])], ['img_dog.png']);
+    assert.equal(setItemImage(list, dog, 'img_dog.png'), list, 'no-op returns same list');
+    assertConsistent(list);
+  });
+
+  test('repair keeps safe image names and drops unsafe ones', () => {
+    const repaired = repairTierList({
+      id: 'l',
+      items: {
+        a: { label: 'A', image: 'img_a.webp' },
+        b: { label: 'B', image: '../../etc/passwd' },
+        c: { label: 'C', image: 42 },
+      },
+      tiers: [],
+      unrankedIds: ['a', 'b', 'c'],
+    });
+    if (!repaired) throw new Error('expected a repaired list');
+    assert.equal(repaired.items.a.image, 'img_a.webp');
+    assert.equal(repaired.items.b.image, undefined);
+    assert.equal(repaired.items.c.image, undefined);
   });
 });

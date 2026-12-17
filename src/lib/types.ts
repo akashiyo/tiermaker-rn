@@ -19,7 +19,20 @@ export type ContainerId = TierId | UnrankedId;
 
 export interface TierItem {
   id: ItemId;
+  /** Always present: used as the accessible name and as the fallback when there's no image. */
   label: string;
+  /**
+   * Optional picture shown in the tile instead of the label. This is a bare
+   * file *name* inside the app's item-images folder (see lib/item-images.ts),
+   * never an absolute path, because app container paths change on iOS updates.
+   */
+  image?: string;
+}
+
+/** Input for adding an item: a label, optionally with an imported image. */
+export interface NewItem {
+  label: string;
+  image?: string;
 }
 
 export interface Tier {

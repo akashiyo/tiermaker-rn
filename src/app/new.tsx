@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChipFace } from '@/components/editor/item-chip';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { LIMITS } from '@/constants/limits';
@@ -10,7 +11,10 @@ import { SAMPLE_PACKS, type SamplePack } from '@/constants/samples';
 import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { DEFAULT_TIERS } from '@/constants/tiers';
 import { confirmAsync } from '@/lib/confirm';
-import { describeSkipped, parseItemInput, validateTitle } from '@/lib/validation';
+import { deleteItemImages, imagesSupported, pickManyItemImages } from '@/lib/item-images';
+import { errorText } from '@/lib/storage';
+import type { NewItem } from '@/lib/types';
+import { describeSkipped, makeUniqueLabel, parseItemInput, validateTitle } from '@/lib/validation';
 import { useTierLists } from '@/state/tier-lists-context';
 
 export default function NewListScreen() {
@@ -23,12 +27,19 @@ export default function NewListScreen() {
   const [submitted, setSubmitted] = useState(false);
   const [done, setDone] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  /** Image items picked so far (files are already copied into app storage). */
+  const [imageItems, setImageItems] = useState<NewItem[]>([]);
+  const [importing, setImporting] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
 
-  const parsed = parseItemInput(itemsText);
+  const imageLabels = imageItems.map((i) => i.label);
+  // Text lines that repeat an image's name are skipped like any duplicate.
+  const parsed = parseItemInput(itemsText, imageLabels);
   const titleError = validateTitle(title);
-  const itemsError = parsed.labels.length === 0 ? 'Add at least one item (one per line).' : null;
+  const totalItems = parsed.labels.length + imageItems.length;
+  const itemsError = totalItems === 0 ? 'Add at least one item: type names (one per line) or add images.' : null;
   const skipped = describeSkipped(parsed);
-  const dirty = !done && (title.trim() !== '' || itemsText.trim() !== '');
+  const dirty = !done && (title.trim() !== '' || itemsText.trim() !== '' || imageItems.length > 0);
 
   // Never silently drop what the user typed when they swipe/back out.
   const disablePrevention = usePreventRemove(dirty, ({ repeat }) => {
@@ -39,9 +50,36 @@ export default function NewListScreen() {
       cancelText: 'Keep editing',
       destructive: true,
     }).then((discard) => {
-      if (discard) repeat();
+      if (!discard) return;
+      deleteItemImages(imageItems.map((i) => i.image).filter((n): n is string => !!n));
+      repeat();
     });
   });
+
+  const addImages = async () => {
+    setImageError(null);
+    setImporting(true);
+    try {
+      const room = LIMITS.maxItems - totalItems;
+      const imported = await pickManyItemImages(room, imageItems.length + 1);
+      const taken = [...parsed.labels, ...imageLabels];
+      const added = imported.map(({ image, suggestedLabel }) => {
+        const label = makeUniqueLabel(suggestedLabel, taken);
+        taken.push(label);
+        return { label, image };
+      });
+      setImageItems((prev) => [...prev, ...added]);
+    } catch (e) {
+      setImageError(`Couldn’t add images. ${errorText(e)}`);
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const removeImageItem = (image: string | undefined) => {
+    setImageItems((prev) => prev.filter((i) => i.image !== image));
+    if (image) deleteItemImages([image]);
+  };
 
   const applySample = (pack: SamplePack) => {
     if (!title.trim()) setTitle(pack.title);
@@ -53,7 +91,7 @@ export default function NewListScreen() {
   const create = () => {
     setSubmitted(true);
     if (titleError || itemsError) return;
-    const list = createList({ title, itemLabels: parsed.labels });
+    const list = createList({ title, itemLabels: [...imageItems, ...parsed.labels] });
     if (!list) {
       setCreateError('Your saved lists haven’t loaded, so nothing can be saved right now. Go back and try again.');
       return;
@@ -82,7 +120,7 @@ export default function NewListScreen() {
         />
 
         <TextField
-          label="Items — one per line"
+          label="Item names — one per line"
           placeholder={'Pancakes\nWaffles\nCroissant'}
           value={itemsText}
           onChangeText={setItemsText}
@@ -95,6 +133,46 @@ export default function NewListScreen() {
               : `Up to ${LIMITS.maxItems} items, ${LIMITS.itemMax} characters each.`
           }
         />
+
+        {imagesSupported ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Images</Text>
+            <Text style={styles.hint}>
+              Each photo becomes an item, named after its file. It shows as a picture in its square; the name is
+              kept as a fallback and can be renamed later.
+            </Text>
+            {imageItems.length > 0 ? (
+              <View style={styles.imageGrid}>
+                {imageItems.map((it) => (
+                  <View key={it.image ?? it.label}>
+                    <ChipFace label={it.label} image={it.image} size={64} />
+                    <Pressable
+                      onPress={() => removeImageItem(it.image)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove image ${it.label}`}
+                      hitSlop={8}
+                      style={styles.imageRemove}
+                    >
+                      <Text style={styles.imageRemoveText}>✕</Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <Button
+              label={importing ? 'Adding images…' : imageItems.length ? 'Add more images' : 'Add images from photos'}
+              icon="🖼"
+              variant="secondary"
+              onPress={() => void addImages()}
+              disabled={importing || totalItems >= LIMITS.maxItems}
+            />
+            {imageError ? (
+              <Text style={styles.error} accessibilityRole="alert">
+                {imageError}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Need ideas? Add a sample pack</Text>
@@ -167,4 +245,18 @@ const styles = StyleSheet.create({
   tierBadgeText: { fontWeight: '900', color: Colors.tierInk },
   tiersNote: { ...Type.small, color: Colors.inkMuted, marginLeft: Spacing.xs, flexShrink: 1 },
   error: { ...Type.small, color: Colors.danger, fontWeight: '700' },
+  hint: { ...Type.small, color: Colors.inkMuted },
+  imageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  imageRemove: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.danger,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  imageRemoveText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
 });

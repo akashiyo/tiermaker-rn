@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ItemImageEditor } from '@/components/item-image-editor';
 import { Button } from '@/components/ui/button';
 import { PromptForm } from '@/components/ui/prompt-form';
 import { Sheet } from '@/components/ui/sheet';
@@ -21,6 +22,7 @@ import {
   renameList,
   renameTier,
   resetPlacements,
+  setItemImage,
 } from '@/lib/tierlist';
 import { type ContainerId, type ItemId, type TierId, type TierList, UNRANKED } from '@/lib/types';
 import { validateItemLabel, validateTierLabel, validateTitle } from '@/lib/validation';
@@ -221,6 +223,14 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
     body = (
       <>
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Image</Text>
+          <ItemImageEditor
+            label={item.label}
+            image={item.image}
+            onChange={(image) => update((l) => setItemImage(l, item.id, image))}
+          />
+        </View>
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Move to</Text>
           <View style={styles.targets}>
             {list.tiers.map((t) => (
@@ -245,7 +255,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         </View>
         <PromptForm
           key={`item-${item.id}`}
-          label="Rename item"
+          label="Name (shown when there’s no image)"
           initialValue={item.label}
           maxLength={LIMITS.itemMax}
           confirmLabel="Save name"

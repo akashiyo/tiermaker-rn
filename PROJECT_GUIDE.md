@@ -11,7 +11,8 @@ A guide for people who **use** and **maintain** this app. It is not a programmin
 Rank It! is an offline tier-list maker for phones. You can:
 
 - Keep a **library of tier lists** on the home screen.
-- **Create a list** from a title and text items (typed, or from built-in sample packs).
+- **Create a list** from a title and items: typed names, built-in sample packs, and/or **images from your photo library**.
+- **Use images as items:** an item can show a picture that fills its square tile. Every item still has a name, which is used for screen readers and shown in the tile when there's no image.
 - **Rank items by dragging them** into tiers (S, A, B, C, D by default) or back to **Unranked**.
 - **Customize tiers**: add, rename, recolor, reorder, and delete them.
 - **Edit the list**: rename it, add, rename, or delete items, or reset all rankings.
@@ -28,7 +29,7 @@ Everything is saved **automatically on the device**. There is no account, server
 - **Node.js 22.13 or newer.** Expo SDK 58 requires at least 22.13. The project was checked with Node 26.
 - A phone with **Expo Go** for SDK 58 (from the App Store or Play Store), _or_ an Android emulator or iOS simulator.
 
-The app uses only modules that ship with Expo Go (AsyncStorage, Gesture Handler, Reanimated). **No development build is needed.**
+The app uses only modules that ship with Expo Go (AsyncStorage, Gesture Handler, Reanimated, Image Picker, Image Manipulator, File System, Image). **No development build is needed.**
 
 ### Commands
 
@@ -101,7 +102,22 @@ Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. F
 
 - Add many items at once, one per line. The same rules apply as on the create screen, and duplicates are also checked against items already in the list.
 - Every item is listed with its location (for example "Tier A" or "Unranked"), plus **✎ Rename** and **✕ Delete** (with a confirmation).
+- **Add images from photos** picks several pictures at once. Each becomes a new Unranked item named after its file (for example `golden_retriever.jpg` becomes "golden retriever"; names that clash get "(2)", "(3)", …). Tap ✎ to rename.
+- The **thumbnail** at the left of each row shows the item's tile. Tap it to add, change or remove that item's image.
 - If you leave with text typed but not added, the app asks before discarding it.
+
+### Images
+
+- **Where to add them:**
+  - On the Create screen ("Add images from photos").
+  - On the Items screen (in bulk, or per item via its thumbnail).
+  - In the editor: tap an item, then **Image → Choose / Change image**.
+- **Single image:** the system crop tool opens with a square frame, so you choose exactly what shows in the tile.
+- **Bulk import:** there is no crop step; the picture is center-cropped to fill the square.
+- **Fit:** pictures always fill the square (like a thumbnail) and are resized automatically. When you drag an item, the floating tile shows the picture too.
+- **Names are kept:** removing an image (**Remove image**) makes the tile show the name again. If an image file is ever missing or unreadable, the tile automatically falls back to the name.
+- **Permissions:** picking from the library doesn't need a permission prompt on current iOS and Android. Only the photo library is used; camera and microphone permissions are disabled in `app.json`.
+- **Web:** images aren't available (no persistent file storage there). Items show their names.
 
 ### How your edits are protected
 
@@ -124,7 +140,11 @@ Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. F
 - **Key:** `rankit.tierlists.v1`. It holds one JSON value: `{ "version": 1, "lists": [ ... ] }`.
 - **Backup key:** `rankit.tierlists.corrupt-backup`. It is only written when you choose **Start fresh** after a "damaged data" error. The unreadable data is copied there before the main key is cleared.
 - **Self-repair:** when lists load, each one is checked (`repairTierList`). References to items that don't exist are dropped. Duplicated placements keep the first one. Items that aren't placed anywhere go to Unranked, so nothing is lost.
-- **Uninstalling the app deletes all lists.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) _may_ include app data, depending on the user's device settings. The app does not rely on that.
+- **Images:** stored as files in the app's private documents folder, under `item-images/`. Each picture is shrunk once at import (shorter side ≤ 400 px; JPEG at 80% quality, or PNG to keep transparency), so a picture usually takes tens of KB. Lists store only the file *name*, never a full path.
+  - Files that no longer belong to any item are deleted automatically, but only after the change that removed them has been saved. This happens when you remove or replace an image, delete an item, or delete a list.
+  - On startup, leftover files are also removed, for example from a discarded "New tier list" form or a crash.
+  - The originals in your photo library are never modified.
+- **Uninstalling the app deletes all lists and their images.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) _may_ include app data, depending on the user's device settings. The app does not rely on that.
 - **Expo Go note:** while developing in Expo Go, data belongs to Expo Go's sandbox for this project. A standalone build starts with empty storage.
 
 ---
@@ -150,7 +170,7 @@ TierMaker/
     ├── components/
     │   ├── editor/
     │   │   ├── drag-context.tsx   # drag-and-drop engine (hit-testing, auto-scroll, drop index)
-    │   │   ├── item-chip.tsx      # draggable item (long-press pan + tap gestures)
+    │   │   ├── item-chip.tsx      # draggable item + ChipFace tile (image or name fallback)
     │   │   ├── drag-ghost.tsx     # floating chip that follows the finger
     │   │   ├── tier-row.tsx       # one tier: label box + items (a drop zone)
     │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
@@ -158,6 +178,7 @@ TierMaker/
     │   ├── ui/                    # generic UI: button, text-field, sheet, prompt-form,
     │   │                          #   text-prompt-sheet, state-view (loading/empty/error)
     │   ├── list-card.tsx          # Home list card
+    │   ├── item-image-editor.tsx  # preview + Choose/Change/Remove image for one item
     │   └── save-status.tsx        # autosave indicator / failure banner
     ├── constants/
     │   ├── app.ts           # APP_NAME, tagline
@@ -170,6 +191,7 @@ TierMaker/
     │   ├── tierlist.ts      # all list operations (pure functions) + data repair
     │   ├── validation.ts    # input normalization, duplicate checks, parsing
     │   ├── storage.ts       # AsyncStorage load/save/backup
+    │   ├── item-images.ts   # pick, resize, store, resolve and delete item pictures
     │   ├── ids.ts           # stable id generator
     │   ├── confirm.ts       # cross-platform confirm dialog
     │   └── __tests__/       # unit tests (node:test)
@@ -189,6 +211,7 @@ TierMaker/
 | **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts`                                                                                 |
 | **Validation rules**                                            | `src/lib/validation.ts`, `src/constants/limits.ts`                                                    |
 | **Storage**                                                     | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves)            |
+| **Item images** | `src/lib/item-images.ts` (picker, resize, files), `ChipFace` in `src/components/editor/item-chip.tsx` (display), `src/components/item-image-editor.tsx` |
 | **Drag and drop**                                               | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx`                           |
 | **Styling**                                                     | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file. |
 
@@ -273,7 +296,8 @@ Example: a "Duplicate list" action.
 
 ## 9. Known limitations
 
-- **Text items only.** There are no images (by design: no image API or network).
+- **Images come from the photo library only.** There's no camera capture and no web image search (there is no network or image API by design). On web, items are text only.
+- Lists are stored in AsyncStorage and images as files. They can't be exported together yet, so moving to a new phone isn't supported.
 - **No sharing, export, or import** yet. Lists exist only on one device.
 - **One list at a time is edited.** There is no undo history, although Reset and the confirmations prevent accidents.
 - Drag-and-drop drops the item **where your finger is**. There is no animated "make room" preview inside rows; the target row highlights instead.
@@ -289,10 +313,10 @@ Example: a "Duplicate list" action.
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npx tsc --noEmit`                                                                                     | ✅ passes                                                                                                                                                                                                                                                                    |
 | `npx expo lint` (ESLint + React Compiler rules)                                                        | ✅ 0 errors, 0 warnings                                                                                                                                                                                                                                                      |
-| `npm test` (16 unit tests: moves, ordering, tiers, items, data repair, validation, duplicates, limits) | ✅ all pass                                                                                                                                                                                                                                                                  |
+| `npm test` (20 unit tests: moves, ordering, tiers, items, images, data repair, validation, duplicates, image-name derivation, limits) | ✅ all pass                                                                                                                                                                                                                                                                  |
 | `npx expo-doctor`                                                                                      | ✅ 20/20 checks                                                                                                                                                                                                                                                              |
 | `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle)           | ✅ all three bundle                                                                                                                                                                                                                                                          |
-| **Running on a physical device or emulator**                                                           | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
+| **Running on a physical device or emulator**                                                           | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), the photo picker / crop / resize flow, layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
 | Component/UI tests (Jest + Testing Library)                                                            | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested.                                                                                                                                                                                                |
 
 ---

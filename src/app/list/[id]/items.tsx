@@ -3,17 +3,31 @@ import { useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChipFace } from '@/components/editor/item-chip';
+import { ItemImageEditor } from '@/components/item-image-editor';
 import { SaveStatus } from '@/components/save-status';
 import { Button } from '@/components/ui/button';
+import { Sheet } from '@/components/ui/sheet';
 import { StateView } from '@/components/ui/state-view';
 import { TextField } from '@/components/ui/text-field';
 import { TextPromptSheet } from '@/components/ui/text-prompt-sheet';
 import { LIMITS } from '@/constants/limits';
 import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { confirmAsync } from '@/lib/confirm';
-import { addItems, containerLabel, itemCount, itemLabels, orderedItems, removeItem, renameItem } from '@/lib/tierlist';
-import type { ItemId, TierList } from '@/lib/types';
-import { describeSkipped, parseItemInput, validateItemLabel } from '@/lib/validation';
+import { imagesSupported, pickManyItemImages } from '@/lib/item-images';
+import { errorText } from '@/lib/storage';
+import {
+  addItems,
+  containerLabel,
+  itemCount,
+  itemLabels,
+  orderedItems,
+  removeItem,
+  renameItem,
+  setItemImage,
+} from '@/lib/tierlist';
+import type { ItemId, NewItem, TierList } from '@/lib/types';
+import { describeSkipped, makeUniqueLabel, parseItemInput, validateItemLabel } from '@/lib/validation';
 import { useTierLists } from '@/state/tier-lists-context';
 
 export default function EditItemsScreen() {
@@ -26,6 +40,8 @@ export default function EditItemsScreen() {
   const [draft, setDraft] = useState('');
   const [renaming, setRenaming] = useState<ItemId | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [imageFor, setImageFor] = useState<ItemId | null>(null);
+  const [importing, setImporting] = useState(false);
 
   // Typed-but-not-added items count as unsaved edits.
   usePreventRemove(draft.trim() !== '', ({ repeat }) => {
@@ -59,6 +75,32 @@ export default function EditItemsScreen() {
   const atLimit = itemCount(list) >= LIMITS.maxItems;
   const rows = orderedItems(list);
   const renamingItem = renaming ? list.items[renaming] : undefined;
+  const imageItem = imageFor ? list.items[imageFor] : undefined;
+
+  /** Pick several photos; each becomes a new Unranked item named after its file. */
+  const addImages = async () => {
+    setNotice(null);
+    setImporting(true);
+    try {
+      const room = LIMITS.maxItems - itemCount(list);
+      const imported = await pickManyItemImages(room, itemCount(list) + 1);
+      if (imported.length === 0) return;
+      const taken = [...existing];
+      const entries: NewItem[] = imported.map(({ image, suggestedLabel }) => {
+        const label = makeUniqueLabel(suggestedLabel, taken);
+        taken.push(label);
+        return { label, image };
+      });
+      update((l) => addItems(l, entries));
+      setNotice(
+        `Added ${entries.length} image${entries.length === 1 ? '' : 's'} to Unranked. Names come from the file names; tap ✎ to rename.`,
+      );
+    } catch (e) {
+      setNotice(`Couldn’t add images. ${errorText(e)}`);
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const add = () => {
     if (parsed.labels.length === 0) {
@@ -105,6 +147,15 @@ export default function EditItemsScreen() {
               }
             />
             <Button label="Add items" icon="＋" onPress={add} disabled={atLimit || draft.trim() === ''} />
+            {imagesSupported ? (
+              <Button
+                label={importing ? 'Adding images…' : 'Add images from photos'}
+                icon="🖼"
+                variant="secondary"
+                onPress={() => void addImages()}
+                disabled={atLimit || importing}
+              />
+            ) : null}
             {notice ? (
               <Text style={styles.notice} accessibilityLiveRegion="polite">
                 {notice}
@@ -121,6 +172,15 @@ export default function EditItemsScreen() {
           const where = containerLabel(list, containerId);
           return (
             <View style={styles.row}>
+              <Pressable
+                onPress={() => setImageFor(item.id)}
+                accessibilityRole="button"
+                accessibilityLabel={item.image ? `Change image for ${item.label}` : `Add image to ${item.label}`}
+                disabled={!imagesSupported}
+                style={({ pressed }) => pressed && { opacity: 0.7 }}
+              >
+                <ChipFace label={item.label} image={item.image} size={48} />
+              </Pressable>
               <View style={styles.rowText}>
                 <Text style={styles.itemLabel} numberOfLines={2}>
                   {item.label}
@@ -157,6 +217,15 @@ export default function EditItemsScreen() {
           );
         }}
       />
+      <Sheet visible={!!imageItem} title={imageItem ? `Image · ${imageItem.label}` : ''} onRequestClose={() => setImageFor(null)}>
+        {imageItem ? (
+          <ItemImageEditor
+            label={imageItem.label}
+            image={imageItem.image}
+            onChange={(image) => update((l) => setItemImage(l, imageItem.id, image))}
+          />
+        ) : null}
+      </Sheet>
       <TextPromptSheet
         visible={!!renamingItem}
         title="Rename item"
@@ -197,7 +266,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: Colors.border,
     paddingVertical: Spacing.sm,
-    paddingLeft: Spacing.md,
+    paddingLeft: Spacing.sm,
     paddingRight: Spacing.sm,
   },
   rowText: { flex: 1, gap: 2 },

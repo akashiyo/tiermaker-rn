@@ -21,7 +21,7 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
   const [error, setError] = useState<string | null>(null);
 
   if (!imagesSupported) {
-    return <Text style={styles.note}>Images can be added in the iOS and Android apps.</Text>;
+    return <Text style={styles.note}>Les images peuvent être ajoutées dans les apps iOS et Android.</Text>;
   }
 
   const choose = async () => {
@@ -31,7 +31,7 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
       const name = await pickItemImage();
       if (name) onChange(name);
     } catch (e) {
-      setError(`Couldn’t add that image. ${errorText(e)}`);
+      setError(`Impossible d’ajouter cette image. ${errorText(e)}`);
     } finally {
       setBusy(false);
     }
@@ -39,9 +39,9 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
 
   const remove = async () => {
     const ok = await confirmAsync({
-      title: 'Remove image?',
-      message: `The tile will show the name “${label}” instead.`,
-      confirmText: 'Remove',
+      title: 'Retirer l’image ?',
+      message: `La case affichera le nom « ${label} » à la place.`,
+      confirmText: 'Retirer',
       destructive: true,
     });
     if (ok) onChange(undefined);
@@ -49,17 +49,17 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
 
   return (
     <View style={styles.row}>
-      <View accessible accessibilityLabel={image ? `Current image for ${label}` : `No image, shows the name ${label}`}>
+      <View accessible accessibilityLabel={image ? `Image actuelle de ${label}` : `Aucune image, affiche le nom ${label}`}>
         <ChipFace label={label} image={image} size={88} />
         {busy ? (
           <View style={styles.busy}>
-            <ActivityIndicator color={Colors.onPrimary} accessibilityLabel="Adding image" />
+            <ActivityIndicator color={Colors.ink} accessibilityLabel="Ajout de l’image" />
           </View>
         ) : null}
       </View>
       <View style={styles.actions}>
         <Button
-          label={image ? 'Change image' : 'Choose image'}
+          label={image ? 'Changer l’image' : 'Choisir une image'}
           icon="🖼"
           variant="secondary"
           size="sm"
@@ -67,9 +67,9 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
           disabled={busy}
         />
         {image ? (
-          <Button label="Remove image" variant="danger" size="sm" onPress={() => void remove()} disabled={busy} />
+          <Button label="Retirer l’image" variant="danger" size="sm" onPress={() => void remove()} disabled={busy} />
         ) : (
-          <Text style={styles.note}>Without an image, the tile shows the name.</Text>
+          <Text style={styles.note}>Sans image, la case affiche le nom.</Text>
         )}
         {error ? (
           <Text style={styles.error} accessibilityRole="alert">

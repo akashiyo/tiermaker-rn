@@ -16,7 +16,7 @@ export function confirmAsync({
   title,
   message,
   confirmText = 'OK',
-  cancelText = 'Cancel',
+  cancelText = 'Annuler',
   destructive = false,
 }: ConfirmOptions): Promise<boolean> {
   if (Platform.OS === 'web') {

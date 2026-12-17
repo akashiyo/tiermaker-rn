@@ -22,37 +22,37 @@ export default function HomeScreen() {
 
   const confirmDelete = async (list: TierList) => {
     const ok = await confirmAsync({
-      title: `Delete “${list.title}”?`,
-      message: 'This permanently removes the list from this device. It can’t be undone.',
-      confirmText: 'Delete',
+      title: `Supprimer « ${list.title} » ?`,
+      message: 'La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.',
+      confirmText: 'Supprimer',
       destructive: true,
     });
     if (ok) deleteList(list.id);
   };
 
   if (status === 'loading') {
-    return <StateView kind="loading" title="Loading your lists…" />;
+    return <StateView kind="loading" title="Chargement de vos listes…" />;
   }
 
   if (status === 'error') {
     return (
       <StateView
         kind="error"
-        title="Couldn’t load your lists"
+        title="Impossible de charger vos listes"
         message={loadError ?? undefined}
         actions={
           <>
-            <Button label="Try again" onPress={reload} />
+            <Button label="Réessayer" onPress={reload} />
             {loadErrorIsCorrupt ? (
               <Button
-                label="Start fresh (keeps a backup)"
+                label="Repartir de zéro (avec sauvegarde)"
                 variant="danger"
                 onPress={async () => {
                   const ok = await confirmAsync({
-                    title: 'Start with an empty library?',
+                    title: 'Repartir avec une bibliothèque vide ?',
                     message:
-                      'The unreadable data will be copied to a backup slot on this device, then your list library will be empty.',
-                    confirmText: 'Start fresh',
+                      'Les données illisibles seront copiées dans un emplacement de sauvegarde sur cet appareil, puis votre bibliothèque sera vidée.',
+                    confirmText: 'Repartir de zéro',
                     destructive: true,
                   });
                   if (ok) await startFresh();
@@ -80,7 +80,7 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.sectionTitle} accessibilityRole="header">
-              My tier lists
+              Mes tier lists
             </Text>
             <Text style={styles.tagline}>{APP_TAGLINE}</Text>
             {saveState === 'error' ? <SaveStatus /> : null}
@@ -90,9 +90,9 @@ export default function HomeScreen() {
           <StateView
             kind="empty"
             emoji="🏆"
-            title="No tier lists yet"
-            message="Create your first list. Rank fruits, movies, snacks, anything."
-            actions={<Button label="Create a tier list" icon="＋" onPress={openNew} />}
+            title="Aucune tier list pour l’instant"
+            message="Crée ta première liste. Classe des fruits, des films, des snacks, tout ce que tu veux."
+            actions={<Button label="Créer une tier list" icon="＋" onPress={openNew} />}
           />
         }
         renderItem={({ item }) =>
@@ -110,7 +110,7 @@ export default function HomeScreen() {
       />
       {sorted.length > 0 ? (
         <View style={[styles.fabWrap, { bottom: insets.bottom + Spacing.lg }]} pointerEvents="box-none">
-          <Button label="New tier list" icon="＋" onPress={openNew} style={styles.fab} />
+          <Button label="Nouvelle tier list" icon="＋" onPress={openNew} style={styles.fab} />
         </View>
       ) : null}
     </View>

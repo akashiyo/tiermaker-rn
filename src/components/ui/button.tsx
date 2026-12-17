@@ -35,6 +35,8 @@ export function Button({
         styles.base,
         size === 'sm' && styles.small,
         { backgroundColor: pressed ? palette.pressed : palette.bg, borderColor: palette.border },
+        variant === 'primary' && !disabled && styles.raised,
+        pressed && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}
@@ -55,15 +57,15 @@ export function Button({
 
 const VARIANTS: Record<ButtonVariant, { bg: string; pressed: string; fg: string; border: string }> = {
   primary: { bg: Colors.primary, pressed: Colors.primaryPressed, fg: Colors.onPrimary, border: Colors.primary },
-  secondary: { bg: Colors.surfaceMuted, pressed: Colors.border, fg: Colors.ink, border: Colors.border },
+  secondary: { bg: Colors.surfaceMuted, pressed: Colors.primarySoft, fg: Colors.ink, border: Colors.border },
   ghost: { bg: 'transparent', pressed: Colors.primarySoft, fg: Colors.primary, border: 'transparent' },
-  danger: { bg: Colors.dangerSoft, pressed: 'rgba(255, 107, 107, 0.3)', fg: Colors.danger, border: Colors.danger },
+  danger: { bg: 'transparent', pressed: Colors.dangerSoft, fg: Colors.danger, border: Colors.danger },
 };
 
 const styles = StyleSheet.create({
   base: {
     minHeight: 48,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
     alignItems: 'center',
@@ -72,14 +74,26 @@ const styles = StyleSheet.create({
   },
   small: {
     minHeight: 36,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: Spacing.lg,
   },
   text: {
     ...Type.label,
     fontSize: 16,
+    letterSpacing: 0.2,
   },
   smallText: {
     fontSize: 14,
+  },
+  // Soft violet glow under the main call-to-action.
+  raised: {
+    shadowColor: Colors.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
   },
   disabled: {
     opacity: 0.45,

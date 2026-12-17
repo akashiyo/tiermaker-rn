@@ -35,8 +35,8 @@ export function TierRow({ tier, list, isFirst, isLast, onEditTier, onMoveUp, onM
       <Pressable
         onPress={onEditTier}
         accessibilityRole="button"
-        accessibilityLabel={`Tier ${tier.label}, ${colorName(tier.color)}, ${count} item${count === 1 ? '' : 's'}`}
-        accessibilityHint="Opens row settings"
+        accessibilityLabel={`Rang ${tier.label}, ${colorName(tier.color)}, ${count} élément${count > 1 ? 's' : ''}`}
+        accessibilityHint="Ouvre les réglages de la ligne"
         style={({ pressed }) => [styles.label, { backgroundColor: tier.color }, pressed && styles.pressed]}
       >
         <Text
@@ -52,14 +52,14 @@ export function TierRow({ tier, list, isFirst, isLast, onEditTier, onMoveUp, onM
       <View style={[styles.items, isHover && styles.itemsHover]}>
         {tier.itemIds.map((id) => {
           const item = list.items[id];
-          return item ? <ItemChip key={id} item={item} containerLabel={`in tier ${tier.label}`} /> : null;
+          return item ? <ItemChip key={id} item={item} containerLabel={`dans le rang ${tier.label}`} /> : null;
         })}
       </View>
 
       <View style={styles.controls}>
-        <ControlButton glyph={'\u2699\uFE0E'} label={`Settings for tier ${tier.label}`} onPress={onEditTier} big />
-        <ControlButton glyph="▲" label={`Move tier ${tier.label} up`} onPress={onMoveUp} disabled={isFirst} />
-        <ControlButton glyph="▼" label={`Move tier ${tier.label} down`} onPress={onMoveDown} disabled={isLast} />
+        <ControlButton glyph={'\u2699\uFE0E'} label={`Réglages du rang ${tier.label}`} onPress={onEditTier} big />
+        <ControlButton glyph="▲" label={`Monter le rang ${tier.label}`} onPress={onMoveUp} disabled={isFirst} />
+        <ControlButton glyph="▼" label={`Descendre le rang ${tier.label}`} onPress={onMoveDown} disabled={isLast} />
       </View>
     </View>
   );

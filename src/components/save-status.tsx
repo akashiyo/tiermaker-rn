@@ -14,22 +14,22 @@ export function SaveStatus() {
     return (
       <View style={[styles.banner, styles.error]} accessibilityLiveRegion="assertive" accessibilityRole="alert">
         <Text style={styles.errorText} numberOfLines={2}>
-          ⚠️ Couldn’t save your latest changes.{saveError ? ` ${saveError}` : ''}
+          ⚠️ Impossible d’enregistrer vos dernières modifications.{saveError ? ` ${saveError}` : ''}
         </Text>
         <Pressable
           onPress={retrySave}
           accessibilityRole="button"
-          accessibilityLabel="Retry saving"
+          accessibilityLabel="Réessayer l’enregistrement"
           hitSlop={8}
           style={({ pressed }) => [styles.retry, pressed && { opacity: 0.7 }]}
         >
-          <Text style={styles.retryText}>Retry</Text>
+          <Text style={styles.retryText}>Réessayer</Text>
         </Pressable>
       </View>
     );
   }
 
-  const text = saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? '✓ Saved on this device' : 'All changes saved';
+  const text = saveState === 'saving' ? 'Enregistrement…' : saveState === 'saved' ? '✓ Enregistré sur cet appareil' : 'Toutes les modifications sont enregistrées';
   return (
     <View style={styles.pill} accessibilityLiveRegion="polite">
       <Text style={[styles.pillText, saveState === 'saved' && { color: Colors.success }]}>{text}</Text>

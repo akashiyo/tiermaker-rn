@@ -62,10 +62,10 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
   const requestClose = async () => {
     if (dirty.current) {
       const discard = await confirmAsync({
-        title: 'Discard your changes?',
-        message: 'What you typed hasn’t been saved.',
-        confirmText: 'Discard',
-        cancelText: 'Keep editing',
+        title: 'Abandonner vos modifications ?',
+        message: 'Ce que vous avez saisi n’a pas été enregistré.',
+        confirmText: 'Abandonner',
+        cancelText: 'Continuer l’édition',
         destructive: true,
       });
       if (!discard) return;
@@ -83,7 +83,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
   let body: ReactNode = null;
 
   if (state?.kind === 'menu') {
-    title = 'List options';
+    title = 'Options de la liste';
     body = (
       <MenuBody
         list={list}
@@ -95,9 +95,9 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         }}
         onReset={async () => {
           const ok = await confirmAsync({
-            title: 'Move all items back to Unranked?',
-            message: 'Your tiers stay; every item returns to the Unranked tray.',
-            confirmText: 'Reset',
+            title: 'Remettre tous les éléments en non classés ?',
+            message: 'Les rangs sont conservés ; chaque élément retourne dans la zone des non classés.',
+            confirmText: 'Réinitialiser',
             destructive: true,
           });
           if (ok) {
@@ -112,11 +112,11 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       />
     );
   } else if (state?.kind === 'renameList') {
-    title = 'Rename list';
+    title = 'Renommer la liste';
     body = (
       <PromptForm
         key="renameList"
-        label="Title"
+        label="Titre"
         initialValue={list.title}
         maxLength={LIMITS.titleMax}
         validate={validateTitle}
@@ -129,18 +129,18 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       />
     );
   } else if (state?.kind === 'addTier') {
-    title = 'Add a row';
+    title = 'Ajouter une ligne';
     const atMax = list.tiers.length >= LIMITS.maxTiers;
     body = atMax ? (
-      <Text style={styles.note}>You’ve reached the maximum of {LIMITS.maxTiers} tiers.</Text>
+      <Text style={styles.note}>Tu as atteint le maximum de {LIMITS.maxTiers} rangs.</Text>
     ) : (
       <PromptForm
         key="addTier"
-        label="Tier name"
-        placeholder="e.g. F, Meh, Top 3"
+        label="Nom du rang"
+        placeholder="ex. F, Bof, Top 3"
         initialValue=""
         maxLength={LIMITS.tierLabelMax}
-        confirmLabel="Add row"
+        confirmLabel="Ajouter la ligne"
         validate={(v) => validateTierLabel(v, list.tiers.map((t) => t.label))}
         onDirtyChange={setDirty}
         onCancel={close}
@@ -151,11 +151,11 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       />
     );
   } else if (state?.kind === 'tier' && tier) {
-    title = 'Row settings';
+    title = 'Réglages de la ligne';
     body = (
       <>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Label background color</Text>
+          <Text style={styles.sectionTitle}>Couleur de fond de l’étiquette</Text>
           <View style={styles.swatches} accessibilityRole="radiogroup">
             {TIER_PALETTE.map((swatch) => {
               const selected = swatch.color.toLowerCase() === tier.color.toLowerCase();
@@ -173,14 +173,14 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
               );
             })}
           </View>
-          <Text style={styles.note}>Selected: {colorName(tier.color)}</Text>
+          <Text style={styles.note}>Sélectionnée : {colorName(tier.color)}</Text>
         </View>
         <PromptForm
           key={`tier-${tier.id}`}
-          label="Label text"
+          label="Texte de l’étiquette"
           initialValue={tier.label}
           maxLength={LIMITS.tierLabelMax}
-          confirmLabel="Save label"
+          confirmLabel="Enregistrer l’étiquette"
           autoFocus={false}
           validate={(v) =>
             validateTierLabel(
@@ -193,16 +193,16 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
           onSubmit={(v) => update((l) => renameTier(l, tier.id, v))}
         />
         <Button
-          label="Delete row"
+          label="Supprimer la ligne"
           variant="danger"
           disabled={list.tiers.length <= LIMITS.minTiers}
-          accessibilityHint={list.tiers.length <= LIMITS.minTiers ? 'A list needs at least one tier' : undefined}
+          accessibilityHint={list.tiers.length <= LIMITS.minTiers ? 'Une liste doit avoir au moins un rang' : undefined}
           onPress={async () => {
             const n = tier.itemIds.length;
             const ok = await confirmAsync({
-              title: `Delete tier “${tier.label}”?`,
-              message: n > 0 ? `Its ${n} item${n === 1 ? '' : 's'} will move back to Unranked.` : undefined,
-              confirmText: 'Delete',
+              title: `Supprimer le rang « ${tier.label} » ?`,
+              message: n > 0 ? `${n > 1 ? 'Ses' : 'Son'} ${n} élément${n > 1 ? 's' : ''} ${n > 1 ? 'retourneront' : 'retournera'} dans les non classés.` : undefined,
+              confirmText: 'Supprimer',
               destructive: true,
             });
             if (ok) {
@@ -231,22 +231,22 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
           />
         </View>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Move to</Text>
+          <Text style={styles.sectionTitle}>Déplacer vers</Text>
           <View style={styles.targets}>
             {list.tiers.map((t) => (
               <TargetButton
                 key={t.id}
                 label={t.label}
                 color={t.color}
-                a11yLabel={`Tier ${t.label}`}
+                a11yLabel={`Rang ${t.label}`}
                 current={current === t.id}
                 onPress={() => moveTo(t.id)}
               />
             ))}
             <TargetButton
-              label="Unranked"
+              label="Non classés"
               color={Colors.surfaceMuted}
-              a11yLabel="Unranked"
+              a11yLabel="Non classés"
               current={current === UNRANKED}
               onPress={() => moveTo(UNRANKED)}
               wide
@@ -255,23 +255,23 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         </View>
         <PromptForm
           key={`item-${item.id}`}
-          label="Name (shown when there’s no image)"
+          label="Nom (affiché s’il n’y a pas d’image)"
           initialValue={item.label}
           maxLength={LIMITS.itemMax}
-          confirmLabel="Save name"
+          confirmLabel="Enregistrer le nom"
           autoFocus={false}
           validate={(v) => validateItemLabel(v, itemLabels(list), item.label)}
           onDirtyChange={setDirty}
           onSubmit={(v) => update((l) => renameItem(l, item.id, v))}
         />
         <Button
-          label="Delete item"
+          label="Supprimer l’élément"
           variant="danger"
           onPress={async () => {
             const ok = await confirmAsync({
-              title: `Delete “${item.label}”?`,
-              message: 'This removes it from the list.',
-              confirmText: 'Delete',
+              title: `Supprimer « ${item.label} » ?`,
+              message: 'Il sera retiré de la liste.',
+              confirmText: 'Supprimer',
               destructive: true,
             });
             if (ok) {
@@ -308,23 +308,23 @@ function MenuBody({
 }) {
   return (
     <View style={styles.menu}>
-      <Button label="Rename list" icon="✎" variant="secondary" onPress={onRename} />
-      <Button label="Add or edit items" icon="☰" variant="secondary" onPress={onEditItems} />
+      <Button label="Renommer la liste" icon="✎" variant="secondary" onPress={onRename} />
+      <Button label="Ajouter ou modifier des éléments" icon="☰" variant="secondary" onPress={onEditItems} />
       <Button
-        label="Add a row"
+        label="Ajouter une ligne"
         icon="＋"
         variant="secondary"
         onPress={onAddTier}
         disabled={list.tiers.length >= LIMITS.maxTiers}
       />
       <Button
-        label="Reset all to Unranked"
+        label="Tout remettre en non classés"
         icon="↺"
         variant="secondary"
         onPress={onReset}
         disabled={rankedCount(list) === 0}
       />
-      <Button label="Delete list" icon="🗑" variant="danger" onPress={onDelete} />
+      <Button label="Supprimer la liste" icon="🗑" variant="danger" onPress={onDelete} />
     </View>
   );
 }
@@ -349,7 +349,7 @@ function TargetButton({
       onPress={onPress}
       disabled={current}
       accessibilityRole="button"
-      accessibilityLabel={current ? `${a11yLabel}, current` : `Move to ${a11yLabel}`}
+      accessibilityLabel={current ? `${a11yLabel}, actuel` : `Déplacer vers ${a11yLabel}`}
       accessibilityState={{ disabled: current, selected: current }}
       style={({ pressed }) => [
         styles.target,
@@ -362,7 +362,7 @@ function TargetButton({
       <Text style={[styles.targetText, wide && styles.targetTextOnDark]} numberOfLines={1}>
         {label}
       </Text>
-      {current ? <Text style={[styles.targetHere, wide && styles.targetTextOnDark]}>current</Text> : null}
+      {current ? <Text style={[styles.targetHere, wide && styles.targetTextOnDark]}>actuel</Text> : null}
     </Pressable>
   );
 }

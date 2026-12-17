@@ -23,9 +23,9 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" options={{ title: APP_NAME }} />
-          <Stack.Screen name="new" options={{ title: 'New tier list', presentation: 'modal' }} />
+          <Stack.Screen name="new" options={{ title: 'Nouvelle tier list', presentation: 'modal' }} />
           <Stack.Screen name="list/[id]/index" options={{ title: '' }} />
-          <Stack.Screen name="list/[id]/items" options={{ title: 'Edit items' }} />
+          <Stack.Screen name="list/[id]/items" options={{ title: 'Modifier les éléments' }} />
         </Stack>
       </TierListsProvider>
     </GestureHandlerRootView>

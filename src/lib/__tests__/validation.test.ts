@@ -36,7 +36,7 @@ describe('validation', () => {
     assert.deepEqual(parsed.labels, ['Apple', 'Banana']);
     assert.deepEqual(parsed.duplicates, ['apple', 'Pear']);
     assert.equal(parsed.tooLong.length, 1);
-    assert.equal(describeSkipped(parsed), 'Will skip 2 duplicates, 1 over 40 characters.');
+    assert.equal(describeSkipped(parsed), 'Seront ignorés : 2 doublons, 1 de plus de 40 caractères.');
     assert.equal(describeSkipped(parseItemInput('A\nB')), null);
   });
 

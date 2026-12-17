@@ -71,9 +71,9 @@ export function containerItemIds(list: TierList, containerId: ContainerId): Item
 }
 
 export function containerLabel(list: TierList, containerId: ContainerId): string {
-  if (containerId === UNRANKED) return 'Unranked';
+  if (containerId === UNRANKED) return 'Non classés';
   const tier = list.tiers.find((t) => t.id === containerId);
-  return tier ? `Tier ${tier.label}` : 'Unknown';
+  return tier ? `Rang ${tier.label}` : 'Inconnu';
 }
 
 export function itemCount(list: TierList): number {
@@ -341,7 +341,7 @@ export function repairTierList(raw: unknown): TierList | null {
   const createdAt = typeof raw.createdAt === 'number' ? raw.createdAt : now;
   return {
     id: raw.id,
-    title: typeof raw.title === 'string' && normalizeLabel(raw.title) ? normalizeLabel(raw.title) : 'Untitled list',
+    title: typeof raw.title === 'string' && normalizeLabel(raw.title) ? normalizeLabel(raw.title) : 'Liste sans titre',
     tiers,
     unrankedIds,
     items,

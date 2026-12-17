@@ -21,10 +21,10 @@ export function TextPromptSheet({ visible, title, onClose, ...form }: TextPrompt
   const requestClose = async () => {
     if (dirty.current) {
       const discard = await confirmAsync({
-        title: 'Discard your changes?',
-        message: 'What you typed hasn’t been saved.',
-        confirmText: 'Discard',
-        cancelText: 'Keep editing',
+        title: 'Abandonner vos modifications ?',
+        message: 'Ce que vous avez saisi n’a pas été enregistré.',
+        confirmText: 'Abandonner',
+        cancelText: 'Continuer l’édition',
         destructive: true,
       });
       if (!discard) return;

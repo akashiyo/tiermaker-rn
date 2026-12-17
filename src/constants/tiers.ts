@@ -6,18 +6,18 @@ import type { TierPreset } from '../lib/types.ts';
  * pastels so black label text (`Colors.tierInk`) stays readable.
  */
 export const TIER_PALETTE: readonly { name: string; color: string }[] = [
-  { name: 'Red', color: '#FF7F7F' },
+  { name: 'Rouge', color: '#FF7F7F' },
   { name: 'Orange', color: '#FFBF7F' },
-  { name: 'Gold', color: '#FFDF7F' },
-  { name: 'Yellow', color: '#FFFF7F' },
-  { name: 'Lime', color: '#BFFF7F' },
-  { name: 'Green', color: '#7FFF7F' },
+  { name: 'Doré', color: '#FFDF7F' },
+  { name: 'Jaune', color: '#FFFF7F' },
+  { name: 'Citron vert', color: '#BFFF7F' },
+  { name: 'Vert', color: '#7FFF7F' },
   { name: 'Cyan', color: '#7FFFFF' },
-  { name: 'Sky', color: '#7FBFFF' },
-  { name: 'Blue', color: '#7F7FFF' },
-  { name: 'Pink', color: '#FF7FFF' },
-  { name: 'Purple', color: '#BF7FBF' },
-  { name: 'Gray', color: '#CFCFCF' },
+  { name: 'Ciel', color: '#7FBFFF' },
+  { name: 'Bleu', color: '#7F7FFF' },
+  { name: 'Rose', color: '#FF7FFF' },
+  { name: 'Violet', color: '#BF7FBF' },
+  { name: 'Gris', color: '#CFCFCF' },
 ];
 
 /** Tiers every new list starts with. Edit to change the defaults. */
@@ -31,5 +31,5 @@ export const DEFAULT_TIERS: readonly TierPreset[] = [
 
 export function colorName(color: string): string {
   const match = TIER_PALETTE.find((s) => s.color.toLowerCase() === color.toLowerCase());
-  return match ? match.name : 'Custom color';
+  return match ? match.name : 'Couleur personnalisée';
 }

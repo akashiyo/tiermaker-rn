@@ -33,7 +33,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
           style={StyleSheet.absoluteFill}
           onPress={onRequestClose}
           accessibilityRole="button"
-          accessibilityLabel="Close"
+          accessibilityLabel="Fermer"
         >
           <View style={styles.backdrop} />
         </Pressable>
@@ -45,7 +45,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
             <Pressable
               onPress={onRequestClose}
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel="Fermer"
               hitSlop={10}
               style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}
             >

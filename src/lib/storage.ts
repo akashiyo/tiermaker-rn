@@ -34,7 +34,7 @@ export async function loadTierLists(): Promise<TierList[]> {
   try {
     raw = await AsyncStorage.getItem(STORAGE_KEY);
   } catch (e) {
-    throw new StorageReadError(`Couldn’t read saved lists from this device. ${errorText(e)}`, false);
+    throw new StorageReadError(`Impossible de lire les listes enregistrées sur cet appareil. ${errorText(e)}`, false);
   }
   if (raw === null) return [];
 
@@ -42,15 +42,15 @@ export async function loadTierLists(): Promise<TierList[]> {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new StorageReadError('Saved data on this device is damaged and can’t be read.', true);
+    throw new StorageReadError('Les données enregistrées sur cet appareil sont endommagées et illisibles.', true);
   }
   const envelope = parsed as Partial<Envelope> | null;
   if (!envelope || !Array.isArray(envelope.lists)) {
-    throw new StorageReadError('Saved data on this device is in an unexpected format.', true);
+    throw new StorageReadError('Les données enregistrées sur cet appareil ont un format inattendu.', true);
   }
   if (typeof envelope.version === 'number' && envelope.version > SCHEMA_VERSION) {
     throw new StorageReadError(
-      'Your lists were saved by a newer version of the app. Update the app to open them.',
+      'Vos listes ont été enregistrées par une version plus récente de l’app. Mettez l’app à jour pour les ouvrir.',
       false,
     );
   }
@@ -71,5 +71,5 @@ export async function backupAndResetStorage(): Promise<void> {
 
 export function errorText(e: unknown): string {
   if (e instanceof Error && e.message) return e.message;
-  return 'Unknown error.';
+  return 'Erreur inconnue.';
 }

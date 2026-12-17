@@ -30,11 +30,11 @@ export default function EditorScreen() {
   // Edits autosave instantly; only warn if the last save failed.
   const disablePrevention = usePreventRemove(saveState === 'error' && !deleting, ({ repeat }) => {
     void confirmAsync({
-      title: 'Your latest changes aren’t saved',
+      title: 'Vos dernières modifications ne sont pas enregistrées',
       message:
-        'Saving to this device failed. If you leave, the changes stay in memory and you can retry from the home screen, but they’ll be lost if the app is closed.',
-      confirmText: 'Leave anyway',
-      cancelText: 'Stay',
+        'L’enregistrement sur cet appareil a échoué. Si vous quittez, les modifications restent en mémoire et vous pourrez réessayer depuis l’accueil, mais elles seront perdues si l’app est fermée.',
+      confirmText: 'Quitter quand même',
+      cancelText: 'Rester',
       destructive: true,
     }).then((leave) => {
       if (leave) repeat();
@@ -42,19 +42,19 @@ export default function EditorScreen() {
   });
 
   if (status === 'loading' || deleting) {
-    return <StateView kind="loading" title="Opening list…" />;
+    return <StateView kind="loading" title="Ouverture de la liste…" />;
   }
 
   if (!list) {
     return (
       <>
-        <Stack.Screen options={{ title: 'Not found' }} />
+        <Stack.Screen options={{ title: 'Introuvable' }} />
         <StateView
           kind="error"
           emoji="🔍"
-          title="List not found"
-          message={status === 'error' ? 'Your lists couldn’t be loaded.' : 'It may have been deleted.'}
-          actions={<Button label="Back to my lists" onPress={goHome} />}
+          title="Liste introuvable"
+          message={status === 'error' ? 'Vos listes n’ont pas pu être chargées.' : 'Elle a peut-être été supprimée.'}
+          actions={<Button label="Retour à mes listes" onPress={goHome} />}
         />
       </>
     );
@@ -64,9 +64,9 @@ export default function EditorScreen() {
 
   const onDeleteList = async () => {
     const ok = await confirmAsync({
-      title: `Delete “${list.title}”?`,
-      message: 'This permanently removes the list from this device. It can’t be undone.',
-      confirmText: 'Delete',
+      title: `Supprimer « ${list.title} » ?`,
+      message: 'La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.',
+      confirmText: 'Supprimer',
       destructive: true,
     });
     if (!ok) return;
@@ -85,7 +85,7 @@ export default function EditorScreen() {
             <Pressable
               onPress={() => setSheet({ kind: 'menu' })}
               accessibilityRole="button"
-              accessibilityLabel="List options"
+              accessibilityLabel="Options de la liste"
               hitSlop={10}
               style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
             >
@@ -155,7 +155,7 @@ function EditorBody({
           <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
             {list.title}
           </Text>
-          <Text style={styles.hint}>Long-press an item to drag it. Tap it to move, rename or delete.</Text>
+          <Text style={styles.hint}>Appui long sur un élément pour le glisser. Touche-le pour le déplacer, le renommer ou le supprimer.</Text>
           <View style={styles.table}>
             {list.tiers.map((tier, index) => (
               <TierRow
@@ -174,10 +174,10 @@ function EditorBody({
             <Pressable
               onPress={onAddTier}
               accessibilityRole="button"
-              accessibilityLabel="Add a tier"
+              accessibilityLabel="Ajouter un rang"
               style={({ pressed }) => [styles.addTier, pressed && { backgroundColor: Colors.surfaceMuted }]}
             >
-              <Text style={styles.addTierText}>＋ Add a row</Text>
+              <Text style={styles.addTierText}>＋ Ajouter une ligne</Text>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -206,7 +206,9 @@ const styles = StyleSheet.create({
     minHeight: 44,
     marginTop: Spacing.md,
     marginHorizontal: Spacing.lg,
-    borderRadius: Radius.md,
+    borderRadius: Radius.pill,
+    borderWidth: 1.5,
+    borderColor: Colors.border,
     backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

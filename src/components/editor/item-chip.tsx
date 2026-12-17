@@ -20,7 +20,7 @@ export const DRAG_DELAY_MS = 220;
 
 interface ItemChipProps {
   item: TierItem;
-  /** e.g. "Tier S" or "Unranked" — announced to screen readers. */
+  /** e.g. "Rang S" or "Non classé" — announced to screen readers. */
   containerLabel: string;
 }
 
@@ -139,7 +139,7 @@ export function ItemChip({ item, containerLabel }: ItemChipProps) {
         accessible
         accessibilityRole="button"
         accessibilityLabel={`${item.label}, ${containerLabel}`}
-        accessibilityHint="Opens options to move, rename, or delete. You can also long-press and drag."
+        accessibilityHint="Ouvre les options pour déplacer, renommer ou supprimer. Tu peux aussi faire un appui long et glisser."
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={(e) => {
           if (e.nativeEvent.actionName === 'activate') pressItem(itemId);

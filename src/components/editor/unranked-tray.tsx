@@ -22,16 +22,16 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
     >
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
-          Unranked · {ids.length}
+          Non classés · {ids.length}
         </Text>
         <Text
           style={styles.add}
           onPress={onAddItems}
           accessibilityRole="button"
-          accessibilityLabel="Add or edit items"
+          accessibilityLabel="Ajouter ou modifier des éléments"
           suppressHighlighting
         >
-          ＋ Items
+          ＋ Éléments
         </Text>
       </View>
       <ScrollView
@@ -43,15 +43,15 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
         {ids.length === 0 ? (
           <Text style={styles.empty}>
             {Object.keys(list.items).length === 0
-              ? 'No items yet. Tap “＋ Items” to add some.'
+              ? 'Aucun élément pour l’instant. Touche « ＋ Éléments » pour en ajouter.'
               : isHover
-                ? 'Drop here to unrank'
-                : 'Everything is ranked. Drag items here to unrank them.'}
+                ? 'Dépose ici pour déclasser'
+                : 'Tout est classé. Glisse des éléments ici pour les déclasser.'}
           </Text>
         ) : (
           ids.map((id) => {
             const item = list.items[id];
-            return item ? <ItemChip key={id} item={item} containerLabel="unranked" /> : null;
+            return item ? <ItemChip key={id} item={item} containerLabel="non classé" /> : null;
           })
         )}
       </ScrollView>

@@ -13,10 +13,10 @@ interface ListCardProps {
 function formatUpdated(ms: number): string {
   const diff = Date.now() - ms;
   const minute = 60_000;
-  if (diff < minute) return 'just now';
-  if (diff < 60 * minute) return `${Math.floor(diff / minute)} min ago`;
-  if (diff < 24 * 60 * minute) return `${Math.floor(diff / (60 * minute))} h ago`;
-  return new Date(ms).toLocaleDateString();
+  if (diff < minute) return 'à l’instant';
+  if (diff < 60 * minute) return `il y a ${Math.floor(diff / minute)} min`;
+  if (diff < 24 * 60 * minute) return `il y a ${Math.floor(diff / (60 * minute))} h`;
+  return new Date(ms).toLocaleDateString('fr-FR');
 }
 
 const PREVIEW_ROWS = 5;
@@ -29,7 +29,7 @@ const PREVIEW_TILES = 6;
 export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
   const total = itemCount(list);
   const ranked = rankedCount(list);
-  const summary = `${total} item${total === 1 ? '' : 's'} · ${ranked} ranked`;
+  const summary = `${total} élément${total > 1 ? 's' : ''} · ${ranked} classé${ranked > 1 ? 's' : ''}`;
   const rows = list.tiers.slice(0, PREVIEW_ROWS);
 
   return (
@@ -37,8 +37,8 @@ export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${list.title}. ${summary}. Updated ${formatUpdated(list.updatedAt)}.`}
-        accessibilityHint="Opens the tier list editor"
+        accessibilityLabel={`${list.title}. ${summary}. Modifiée ${formatUpdated(list.updatedAt)}.`}
+        accessibilityHint="Ouvre l’éditeur de tier list"
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
         <View style={styles.thumb} importantForAccessibility="no-hide-descendants">
@@ -72,7 +72,7 @@ export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
       <Pressable
         onPress={onDelete}
         accessibilityRole="button"
-        accessibilityLabel={`Delete ${list.title}`}
+        accessibilityLabel={`Supprimer ${list.title}`}
         hitSlop={8}
         style={({ pressed }) => [styles.delete, pressed && { backgroundColor: Colors.danger }]}
       >

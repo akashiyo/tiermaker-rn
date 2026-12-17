@@ -46,24 +46,24 @@ export default function EditItemsScreen() {
   // Typed-but-not-added items count as unsaved edits.
   usePreventRemove(draft.trim() !== '', ({ repeat }) => {
     void confirmAsync({
-      title: 'Discard items you haven’t added?',
-      message: 'Tap “Add items” to keep them.',
-      confirmText: 'Discard',
-      cancelText: 'Keep editing',
+      title: 'Abandonner les éléments non ajoutés ?',
+      message: 'Touche « Ajouter les éléments » pour les conserver.',
+      confirmText: 'Abandonner',
+      cancelText: 'Continuer l’édition',
       destructive: true,
     }).then((discard) => {
       if (discard) repeat();
     });
   });
 
-  if (status === 'loading') return <StateView kind="loading" title="Loading…" />;
+  if (status === 'loading') return <StateView kind="loading" title="Chargement…" />;
   if (!list) {
     return (
       <StateView
         kind="error"
         emoji="🔍"
-        title="List not found"
-        actions={<Button label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
+        title="Liste introuvable"
+        actions={<Button label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
       />
     );
   }
@@ -93,10 +93,10 @@ export default function EditItemsScreen() {
       });
       update((l) => addItems(l, entries));
       setNotice(
-        `Added ${entries.length} image${entries.length === 1 ? '' : 's'} to Unranked. Names come from the file names; tap ✎ to rename.`,
+        `${entries.length} image${entries.length > 1 ? 's' : ''} ajoutée${entries.length > 1 ? 's' : ''} aux non classés. Les noms viennent des fichiers ; touche ✎ pour renommer.`,
       );
     } catch (e) {
-      setNotice(`Couldn’t add images. ${errorText(e)}`);
+      setNotice(`Impossible d’ajouter les images. ${errorText(e)}`);
     } finally {
       setImporting(false);
     }
@@ -104,13 +104,13 @@ export default function EditItemsScreen() {
 
   const add = () => {
     if (parsed.labels.length === 0) {
-      setNotice(skipped ?? 'Type at least one new item, one per line.');
+      setNotice(skipped ?? 'Saisis au moins un nouvel élément, un par ligne.');
       return;
     }
     update((l) => addItems(l, parsed.labels));
     setNotice(
-      `Added ${parsed.labels.length} item${parsed.labels.length === 1 ? '' : 's'} to Unranked.${
-        skipped ? ` Skipped ${skipped.replace(/^Will skip /, '')}` : ''
+      `${parsed.labels.length} élément${parsed.labels.length > 1 ? 's' : ''} ajouté${parsed.labels.length > 1 ? 's' : ''} aux non classés.${
+        skipped ? ` ${skipped}` : ''
       }`,
     );
     setDraft('');
@@ -118,7 +118,7 @@ export default function EditItemsScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Stack.Screen options={{ title: `Items · ${list.title}` }} />
+      <Stack.Screen options={{ title: `Éléments · ${list.title}` }} />
       <FlatList
         data={rows}
         keyExtractor={(r) => r.item.id}
@@ -128,8 +128,8 @@ export default function EditItemsScreen() {
           <View style={styles.header}>
             <SaveStatus />
             <TextField
-              label="Add items — one per line"
-              placeholder={'New item\nAnother item'}
+              label="Ajouter des éléments — un par ligne"
+              placeholder={'Nouvel élément\nUn autre élément'}
               value={draft}
               onChangeText={(t) => {
                 setDraft(t);
@@ -140,16 +140,16 @@ export default function EditItemsScreen() {
               editable={!atLimit}
               hint={
                 atLimit
-                  ? `This list has reached the ${LIMITS.maxItems}-item limit.`
+                  ? `Cette liste a atteint la limite de ${LIMITS.maxItems} éléments.`
                   : parsed.labels.length > 0
-                    ? `${parsed.labels.length} new item${parsed.labels.length === 1 ? '' : 's'}.${skipped ? ` ${skipped}` : ''}`
+                    ? `${parsed.labels.length} nouvel${parsed.labels.length > 1 ? 's' : ''} élément${parsed.labels.length > 1 ? 's' : ''}.${skipped ? ` ${skipped}` : ''}`
                     : skipped
               }
             />
-            <Button label="Add items" icon="＋" onPress={add} disabled={atLimit || draft.trim() === ''} />
+            <Button label="Ajouter les éléments" icon="＋" onPress={add} disabled={atLimit || draft.trim() === ''} />
             {imagesSupported ? (
               <Button
-                label={importing ? 'Adding images…' : 'Add images from photos'}
+                label={importing ? 'Ajout des images…' : 'Ajouter des images depuis la galerie'}
                 icon="🖼"
                 variant="secondary"
                 onPress={() => void addImages()}
@@ -162,11 +162,11 @@ export default function EditItemsScreen() {
               </Text>
             ) : null}
             <Text style={styles.sectionTitle} accessibilityRole="header">
-              {rows.length} item{rows.length === 1 ? '' : 's'}
+              {rows.length} élément{rows.length > 1 ? 's' : ''}
             </Text>
           </View>
         }
-        ListEmptyComponent={<Text style={styles.empty}>No items yet. Add some above.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>Aucun élément pour l’instant. Ajoutes-en ci-dessus.</Text>}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item: { item, containerId } }) => {
           const where = containerLabel(list, containerId);
@@ -175,7 +175,7 @@ export default function EditItemsScreen() {
               <Pressable
                 onPress={() => setImageFor(item.id)}
                 accessibilityRole="button"
-                accessibilityLabel={item.image ? `Change image for ${item.label}` : `Add image to ${item.label}`}
+                accessibilityLabel={item.image ? `Changer l’image de ${item.label}` : `Ajouter une image à ${item.label}`}
                 disabled={!imagesSupported}
                 style={({ pressed }) => pressed && { opacity: 0.7 }}
               >
@@ -190,7 +190,7 @@ export default function EditItemsScreen() {
               <Pressable
                 onPress={() => setRenaming(item.id)}
                 accessibilityRole="button"
-                accessibilityLabel={`Rename ${item.label}`}
+                accessibilityLabel={`Renommer ${item.label}`}
                 hitSlop={6}
                 style={({ pressed }) => [styles.iconButton, pressed && { backgroundColor: Colors.primarySoft }]}
               >
@@ -199,15 +199,15 @@ export default function EditItemsScreen() {
               <Pressable
                 onPress={async () => {
                   const ok = await confirmAsync({
-                    title: `Delete “${item.label}”?`,
-                    message: 'This removes it from the list.',
-                    confirmText: 'Delete',
+                    title: `Supprimer « ${item.label} » ?`,
+                    message: 'Il sera retiré de la liste.',
+                    confirmText: 'Supprimer',
                     destructive: true,
                   });
                   if (ok) update((l) => removeItem(l, item.id));
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Delete ${item.label}`}
+                accessibilityLabel={`Supprimer ${item.label}`}
                 hitSlop={6}
                 style={({ pressed }) => [styles.iconButton, pressed && { backgroundColor: Colors.dangerSoft }]}
               >
@@ -228,8 +228,8 @@ export default function EditItemsScreen() {
       </Sheet>
       <TextPromptSheet
         visible={!!renamingItem}
-        title="Rename item"
-        label="Item name"
+        title="Renommer l’élément"
+        label="Nom de l’élément"
         initialValue={renamingItem?.label ?? ''}
         maxLength={LIMITS.itemMax}
         validate={(v) => validateItemLabel(v, existing, renamingItem?.label)}

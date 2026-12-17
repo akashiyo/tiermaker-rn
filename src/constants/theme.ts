@@ -14,10 +14,12 @@ export const Colors = {
   border: '#3D3D39',
   ink: '#F2F2F0',
   inkMuted: '#A6A69E',
-  primary: '#4F8EF7',
-  primaryPressed: '#3B78E0',
-  onPrimary: '#FFFFFF',
-  primarySoft: 'rgba(79, 142, 247, 0.18)',
+  /** Accent: soft violet, readable on the warm dark background. */
+  primary: '#A78BFA',
+  primaryPressed: '#8E6FF2',
+  /** Dark text on the light accent (contrast ≈ 7:1). */
+  onPrimary: '#17141F',
+  primarySoft: 'rgba(167, 139, 250, 0.16)',
   danger: '#FF6B6B',
   dangerSoft: 'rgba(255, 107, 107, 0.16)',
   success: '#7BD88F',
@@ -49,12 +51,12 @@ export const Spacing = {
   xxl: 32,
 } as const;
 
-/** Small, square-ish corners throughout. */
+/** Small, square-ish corners for surfaces; fully rounded buttons. */
 export const Radius = {
   sm: 2,
   md: 4,
   lg: 6,
-  pill: 6,
+  pill: 999,
 } as const;
 
 /** Item tile edge length (tiles are square). */

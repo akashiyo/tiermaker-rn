@@ -37,17 +37,17 @@ export default function NewListScreen() {
   const parsed = parseItemInput(itemsText, imageLabels);
   const titleError = validateTitle(title);
   const totalItems = parsed.labels.length + imageItems.length;
-  const itemsError = totalItems === 0 ? 'Add at least one item: type names (one per line) or add images.' : null;
+  const itemsError = totalItems === 0 ? 'Ajoute au moins un élément : saisis des noms (un par ligne) ou ajoute des images.' : null;
   const skipped = describeSkipped(parsed);
   const dirty = !done && (title.trim() !== '' || itemsText.trim() !== '' || imageItems.length > 0);
 
   // Never silently drop what the user typed when they swipe/back out.
   const disablePrevention = usePreventRemove(dirty, ({ repeat }) => {
     void confirmAsync({
-      title: 'Discard this new list?',
-      message: 'Your title and items haven’t been saved yet.',
-      confirmText: 'Discard',
-      cancelText: 'Keep editing',
+      title: 'Abandonner cette nouvelle liste ?',
+      message: 'Le titre et les éléments n’ont pas encore été enregistrés.',
+      confirmText: 'Abandonner',
+      cancelText: 'Continuer l’édition',
       destructive: true,
     }).then((discard) => {
       if (!discard) return;
@@ -70,7 +70,7 @@ export default function NewListScreen() {
       });
       setImageItems((prev) => [...prev, ...added]);
     } catch (e) {
-      setImageError(`Couldn’t add images. ${errorText(e)}`);
+      setImageError(`Impossible d’ajouter les images. ${errorText(e)}`);
     } finally {
       setImporting(false);
     }
@@ -93,7 +93,7 @@ export default function NewListScreen() {
     if (titleError || itemsError) return;
     const list = createList({ title, itemLabels: [...imageItems, ...parsed.labels] });
     if (!list) {
-      setCreateError('Your saved lists haven’t loaded, so nothing can be saved right now. Go back and try again.');
+      setCreateError('Vos listes enregistrées n’ont pas pu être chargées, rien ne peut être enregistré pour le moment. Revenez en arrière et réessayez.');
       return;
     }
     setDone(true);
@@ -109,8 +109,8 @@ export default function NewListScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <TextField
-          label="Title"
-          placeholder="e.g. Best breakfast foods"
+          label="Titre"
+          placeholder="ex. Meilleurs petits-déjeuners"
           value={title}
           onChangeText={setTitle}
           maxLength={LIMITS.titleMax}
@@ -120,8 +120,8 @@ export default function NewListScreen() {
         />
 
         <TextField
-          label="Item names — one per line"
-          placeholder={'Pancakes\nWaffles\nCroissant'}
+          label="Noms des éléments — un par ligne"
+          placeholder={'Crêpes\nGaufres\nCroissant'}
           value={itemsText}
           onChangeText={setItemsText}
           multiline
@@ -129,8 +129,8 @@ export default function NewListScreen() {
           error={submitted ? itemsError : null}
           hint={
             parsed.labels.length > 0
-              ? `${parsed.labels.length} item${parsed.labels.length === 1 ? '' : 's'} ready.${skipped ? ` ${skipped}` : ''}`
-              : `Up to ${LIMITS.maxItems} items, ${LIMITS.itemMax} characters each.`
+              ? `${parsed.labels.length} élément${parsed.labels.length > 1 ? 's' : ''} prêt${parsed.labels.length > 1 ? 's' : ''}.${skipped ? ` ${skipped}` : ''}`
+              : `Jusqu’à ${LIMITS.maxItems} éléments, ${LIMITS.itemMax} caractères chacun.`
           }
         />
 
@@ -138,8 +138,8 @@ export default function NewListScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Images</Text>
             <Text style={styles.hint}>
-              Each photo becomes an item, named after its file. It shows as a picture in its square; the name is
-              kept as a fallback and can be renamed later.
+              Chaque photo devient un élément, nommé d’après son fichier. Elle s’affiche en image dans sa case ; le nom
+              sert de secours et peut être modifié plus tard.
             </Text>
             {imageItems.length > 0 ? (
               <View style={styles.imageGrid}>
@@ -149,7 +149,7 @@ export default function NewListScreen() {
                     <Pressable
                       onPress={() => removeImageItem(it.image)}
                       accessibilityRole="button"
-                      accessibilityLabel={`Remove image ${it.label}`}
+                      accessibilityLabel={`Retirer l’image ${it.label}`}
                       hitSlop={8}
                       style={styles.imageRemove}
                     >
@@ -160,7 +160,7 @@ export default function NewListScreen() {
               </View>
             ) : null}
             <Button
-              label={importing ? 'Adding images…' : imageItems.length ? 'Add more images' : 'Add images from photos'}
+              label={importing ? 'Ajout des images…' : imageItems.length ? 'Ajouter d’autres images' : 'Ajouter des images depuis la galerie'}
               icon="🖼"
               variant="secondary"
               onPress={() => void addImages()}
@@ -175,14 +175,14 @@ export default function NewListScreen() {
         ) : null}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Need ideas? Add a sample pack</Text>
+          <Text style={styles.sectionTitle}>Besoin d’idées ? Ajoute un pack d’exemples</Text>
           <View style={styles.packs}>
             {SAMPLE_PACKS.map((pack) => (
               <Pressable
                 key={pack.id}
                 onPress={() => applySample(pack)}
                 accessibilityRole="button"
-                accessibilityLabel={`Add sample items: ${pack.name}`}
+                accessibilityLabel={`Ajouter les éléments d’exemple : ${pack.name}`}
                 style={({ pressed }) => [styles.pack, pressed && styles.packPressed]}
               >
                 <Text style={styles.packText}>
@@ -193,13 +193,13 @@ export default function NewListScreen() {
           </View>
         </View>
 
-        <View style={styles.tiersPreview} accessible accessibilityLabel={`Starts with tiers ${DEFAULT_TIERS.map((t) => t.label).join(', ')}. You can change them later.`}>
+        <View style={styles.tiersPreview} accessible accessibilityLabel={`Commence avec les rangs ${DEFAULT_TIERS.map((t) => t.label).join(', ')}. Tu pourras les modifier plus tard.`}>
           {DEFAULT_TIERS.map((t) => (
             <View key={t.label} style={[styles.tierBadge, { backgroundColor: t.color }]}>
               <Text style={styles.tierBadgeText}>{t.label}</Text>
             </View>
           ))}
-          <Text style={styles.tiersNote}>Starts with these tiers — edit them anytime.</Text>
+          <Text style={styles.tiersNote}>Commence avec ces rangs — modifiables à tout moment.</Text>
         </View>
 
         {createError ? (
@@ -209,7 +209,7 @@ export default function NewListScreen() {
         ) : null}
 
         <Button
-          label="Create tier list"
+          label="Créer la tier list"
           onPress={create}
           disabled={status !== 'ready' || (submitted && (!!titleError || !!itemsError))}
         />

@@ -15,8 +15,8 @@ export function labelKey(label: string): string {
 
 export function validateTitle(raw: string): string | null {
   const title = normalizeLabel(raw);
-  if (!title) return 'Give your tier list a title.';
-  if (title.length > LIMITS.titleMax) return `Keep the title under ${LIMITS.titleMax + 1} characters.`;
+  if (!title) return 'Donne un titre à ta tier list.';
+  if (title.length > LIMITS.titleMax) return `Le titre doit faire moins de ${LIMITS.titleMax + 1} caractères.`;
   return null;
 }
 
@@ -30,12 +30,12 @@ export function validateItemLabel(
   ignoreLabel?: string,
 ): string | null {
   const label = normalizeLabel(raw);
-  if (!label) return 'Item name can’t be empty.';
-  if (label.length > LIMITS.itemMax) return `Keep item names under ${LIMITS.itemMax + 1} characters.`;
+  if (!label) return 'Le nom de l’élément ne peut pas être vide.';
+  if (label.length > LIMITS.itemMax) return `Les noms d’éléments doivent faire moins de ${LIMITS.itemMax + 1} caractères.`;
   const key = labelKey(label);
   const ignoreKey = ignoreLabel === undefined ? null : labelKey(ignoreLabel);
   if (key !== ignoreKey && existingLabels.some((l) => labelKey(l) === key)) {
-    return `“${label}” is already in this list.`;
+    return `« ${label} » est déjà dans cette liste.`;
   }
   return null;
 }
@@ -46,12 +46,12 @@ export function validateTierLabel(
   ignoreLabel?: string,
 ): string | null {
   const label = normalizeLabel(raw);
-  if (!label) return 'Tier name can’t be empty.';
-  if (label.length > LIMITS.tierLabelMax) return `Keep tier names under ${LIMITS.tierLabelMax + 1} characters.`;
+  if (!label) return 'Le nom du rang ne peut pas être vide.';
+  if (label.length > LIMITS.tierLabelMax) return `Les noms de rangs doivent faire moins de ${LIMITS.tierLabelMax + 1} caractères.`;
   const key = labelKey(label);
   const ignoreKey = ignoreLabel === undefined ? null : labelKey(ignoreLabel);
   if (key !== ignoreKey && existingLabels.some((l) => labelKey(l) === key)) {
-    return `There’s already a “${label}” tier.`;
+    return `Il existe déjà un rang « ${label} ».`;
   }
   return null;
 }
@@ -103,15 +103,15 @@ export function parseItemInput(text: string, existingLabels: readonly string[] =
 export function describeSkipped(parsed: ParsedItems): string | null {
   const parts: string[] = [];
   if (parsed.duplicates.length) {
-    parts.push(`${parsed.duplicates.length} duplicate${parsed.duplicates.length > 1 ? 's' : ''}`);
+    parts.push(`${parsed.duplicates.length} doublon${parsed.duplicates.length > 1 ? 's' : ''}`);
   }
   if (parsed.tooLong.length) {
-    parts.push(`${parsed.tooLong.length} over ${LIMITS.itemMax} characters`);
+    parts.push(`${parsed.tooLong.length} de plus de ${LIMITS.itemMax} caractères`);
   }
   if (parsed.overLimit.length) {
-    parts.push(`${parsed.overLimit.length} over the ${LIMITS.maxItems}-item limit`);
+    parts.push(`${parsed.overLimit.length} au-delà de la limite de ${LIMITS.maxItems} éléments`);
   }
-  return parts.length ? `Will skip ${parts.join(', ')}.` : null;
+  return parts.length ? `Seront ignorés : ${parts.join(', ')}.` : null;
 }
 
 /**
@@ -130,7 +130,7 @@ export function labelFromFileName(fileName: string | null | undefined, fallback:
  * first free "Name (2)", "Name (3)", … that still fits the length limit.
  */
 export function makeUniqueLabel(raw: string, existingLabels: readonly string[]): string {
-  const base = normalizeLabel(raw).slice(0, LIMITS.itemMax).trim() || 'Item';
+  const base = normalizeLabel(raw).slice(0, LIMITS.itemMax).trim() || 'Élément';
   const taken = new Set(existingLabels.map(labelKey));
   if (!taken.has(labelKey(base))) return base;
   for (let n = 2; ; n++) {

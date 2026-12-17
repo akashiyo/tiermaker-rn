@@ -27,7 +27,7 @@ export function PromptForm({
   label,
   initialValue,
   maxLength,
-  confirmLabel = 'Save',
+  confirmLabel = 'Enregistrer',
   placeholder,
   autoFocus = true,
   validate,
@@ -69,7 +69,7 @@ export function PromptForm({
         error={touched ? error : null}
       />
       <View style={styles.buttons}>
-        {onCancel ? <Button label="Cancel" variant="secondary" onPress={onCancel} style={styles.flex} /> : null}
+        {onCancel ? <Button label="Annuler" variant="secondary" onPress={onCancel} style={styles.flex} /> : null}
         <Button label={confirmLabel} onPress={submit} disabled={touched && !!error} style={styles.flex} />
       </View>
     </View>

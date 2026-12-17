@@ -16,7 +16,7 @@ export function StateView({ kind, emoji, title, message, actions }: StateViewPro
   return (
     <View style={styles.wrap} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'polite'}>
       {kind === 'loading' ? (
-        <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="Loading" />
+        <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="Chargement" />
       ) : (
         <Text style={styles.emoji} importantForAccessibility="no" accessibilityElementsHidden>
           {emoji ?? (kind === 'error' ? '⚠️' : '✨')}

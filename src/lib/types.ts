@@ -49,6 +49,16 @@ export interface TierList {
   tiers: Tier[];
   unrankedIds: ItemId[];
   items: Record<ItemId, TierItem>;
+  /**
+   * Hashtags used to filter lists on the home screen, stored normalized and
+   * without the "#" (e.g. "jeux-vidéo"). Unique, at most LIMITS.maxTags.
+   */
+  tags: string[];
+  /**
+   * Optional cover picture shown on the home card instead of the tier-table
+   * miniature. Bare file name in the item-images folder, like TierItem.image.
+   */
+  cover?: string;
   /** Epoch milliseconds. */
   createdAt: number;
   /** Epoch milliseconds. Bumped on every edit. */

@@ -113,3 +113,47 @@ export function describeSkipped(parsed: ParsedItems): string | null {
   }
   return parts.length ? `Seront ignorés : ${parts.join(', ')}.` : null;
 }
+
+/**
+ * Normalizes a hashtag: drops leading "#", lowercases, turns spaces into "-"
+ * and keeps only letters (accents included), digits, "-" and "_".
+ * "  #Jeux Vidéo! " -> "jeux-vidéo".
+ */
+export function normalizeTag(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^#+/, '')
+    .toLocaleLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{N}_-]/gu, '')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Splits free input such as "#films, #séries 2024" into normalized tags. */
+export function parseTags(raw: string): string[] {
+  return raw.split(/[#,;]/).map(normalizeTag).filter(Boolean);
+}
+
+/** Error for adding `raw` to `existing`, or null when it can be added. */
+export function validateTag(raw: string, existing: readonly string[]): string | null {
+  const tag = normalizeTag(raw);
+  if (!tag) return 'Saisis un tag, par exemple #films.';
+  if (tag.length > LIMITS.tagMax) return `Un tag doit faire au plus ${LIMITS.tagMax} caractères.`;
+  if (existing.some((t) => labelKey(t) === labelKey(tag))) return `#${tag} est déjà ajouté.`;
+  if (existing.length >= LIMITS.maxTags) return `Maximum ${LIMITS.maxTags} tags par liste.`;
+  return null;
+}
+
+/** Normalizes, de-duplicates and caps a tag array (used on save and when repairing stored data). */
+export function sanitizeTags(tags: readonly string[]): string[] {
+  const result: string[] = [];
+  for (const raw of tags) {
+    const tag = normalizeTag(raw);
+    if (!tag || tag.length > LIMITS.tagMax) continue;
+    if (result.some((t) => labelKey(t) === labelKey(tag))) continue;
+    result.push(tag);
+    if (result.length >= LIMITS.maxTags) break;
+  }
+  return result;
+}

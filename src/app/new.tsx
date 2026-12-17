@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ChipFace } from "@/components/editor/item-chip";
 import { ItemComposer } from "@/components/item-composer";
+import { CoverEditor } from "@/components/cover-editor";
+import { TagEditor } from "@/components/tag-editor";
 import { Button } from "@/components/ui/button";
 import { ConfirmHost } from "@/components/ui/confirm-host";
 import { IconButton } from "@/components/ui/icon-button";
@@ -28,11 +30,12 @@ import {
 } from "@/constants/theme";
 import { DEFAULT_TIERS } from "@/constants/tiers";
 import { confirmAsync } from "@/lib/confirm";
-import { deleteItemImages } from "@/lib/item-images";
+import { deleteItemImages, imagesSupported } from "@/lib/item-images";
 import type { NewItem } from "@/lib/types";
 import {
   describeSkipped,
   parseItemInput,
+  parseTags,
   validateTitle,
 } from "@/lib/validation";
 import { useTierLists } from "@/state/tier-lists-context";
@@ -46,6 +49,10 @@ export default function NewListScreen() {
   const [title, setTitle] = useState("");
   /** Items added so far, each a name with an optional picture (already copied into app storage). */
   const [items, setItems] = useState<NewItem[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState("");
+  /** Cover file already copied into app storage (deleted if replaced or discarded). */
+  const [cover, setCover] = useState<string | undefined>(undefined);
   const [composerDirty, setComposerDirty] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
   const [bulkText, setBulkText] = useState("");
@@ -64,6 +71,9 @@ export default function NewListScreen() {
     !done &&
     (title.trim() !== "" ||
       items.length > 0 ||
+      tags.length > 0 ||
+      tagDraft.trim() !== "" ||
+      !!cover ||
       composerDirty ||
       bulkText.trim() !== "");
 
@@ -78,7 +88,7 @@ export default function NewListScreen() {
     }).then((discard) => {
       if (!discard) return;
       deleteItemImages(
-        items.map((i) => i.image).filter((n): n is string => !!n),
+        [...items.map((i) => i.image), cover].filter((n): n is string => !!n),
       );
       repeat();
     });
@@ -88,6 +98,20 @@ export default function NewListScreen() {
     setItems((prev) => [...prev, item]);
     setCreateError(null);
   };
+
+  const changeCover = (next: string | undefined) => {
+    // Not saved anywhere yet, so the replaced file can go right away.
+    if (cover && cover !== next) deleteItemImages([cover]);
+    setCover(next);
+  };
+
+  // Default preview (no cover): the starting tiers, still empty.
+  const previewTiers = DEFAULT_TIERS.map((t) => ({
+    id: t.label,
+    label: t.label,
+    color: t.color,
+    itemIds: [],
+  }));
 
   const removeItem = (label: string) => {
     const item = items.find((i) => i.label === label);
@@ -116,7 +140,13 @@ export default function NewListScreen() {
       );
       return;
     }
-    const list = createList({ title, itemLabels: items });
+    // A tag typed but not yet added is kept too (extras are dropped by the limit).
+    const list = createList({
+      title,
+      itemLabels: items,
+      tags: [...tags, ...parseTags(tagDraft)],
+      cover,
+    });
     if (!list) {
       setCreateError(
         "Vos listes enregistrées n’ont pas pu être chargées, rien ne peut être enregistré pour le moment. Revenez en arrière et réessayez.",
@@ -151,6 +181,23 @@ export default function NewListScreen() {
           returnKeyType="next"
           error={submitted ? titleError : null}
         />
+
+        <TagEditor
+          tags={tags}
+          onChange={setTags}
+          draft={tagDraft}
+          onDraftChange={setTagDraft}
+        />
+
+        {imagesSupported ? (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Couverture (facultatif)</Text>
+            <CoverEditor
+              list={{ tiers: previewTiers, cover }}
+              onChange={changeCover}
+            />
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle} accessibilityRole="header">

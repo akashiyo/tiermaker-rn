@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { ListCover } from '@/components/list-cover';
 import { IconButton } from '@/components/ui/icon-button';
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 import { itemCount, rankedCount } from '@/lib/tierlist';
@@ -20,48 +21,35 @@ function formatUpdated(ms: number): string {
   return new Date(ms).toLocaleDateString('fr-FR');
 }
 
-const PREVIEW_ROWS = 5;
-const PREVIEW_TILES = 6;
-
 /**
- * Grid card: a thumbnail that is a miniature of the tier table (colored
- * labels + one small block per ranked item), with the title underneath.
+ * Grid card: the list's cover picture, or by default a miniature of the tier
+ * table (see ListCover), with the title underneath.
  */
 export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
   const total = itemCount(list);
   const ranked = rankedCount(list);
   const summary = `${total} élément${total > 1 ? 's' : ''} · ${ranked} classé${ranked > 1 ? 's' : ''}`;
-  const rows = list.tiers.slice(0, PREVIEW_ROWS);
+  const tagText = list.tags.map((t) => `#${t}`).join(' ');
 
   return (
     <View style={styles.card}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${list.title}. ${summary}. Modifiée ${formatUpdated(list.updatedAt)}.`}
+        accessibilityLabel={`${list.title}. ${summary}.${tagText ? ` Tags : ${tagText}.` : ''} Modifiée ${formatUpdated(list.updatedAt)}.`}
         accessibilityHint="Ouvre l’éditeur de tier list"
         style={({ pressed }) => [styles.main, pressed && styles.pressed]}
       >
-        <View style={styles.thumb} importantForAccessibility="no-hide-descendants">
-          {rows.map((t) => (
-            <View key={t.id} style={styles.thumbRow}>
-              <View style={[styles.thumbLabel, { backgroundColor: t.color }]}>
-                <Text style={styles.thumbLabelText} numberOfLines={1}>
-                  {t.label.slice(0, 2)}
-                </Text>
-              </View>
-              <View style={styles.thumbItems}>
-                {t.itemIds.slice(0, PREVIEW_TILES).map((id) => (
-                  <View key={id} style={styles.thumbTile} />
-                ))}
-              </View>
-            </View>
-          ))}
-        </View>
+        <ListCover list={list} />
         <View style={styles.text}>
           <Text style={styles.title} numberOfLines={2}>
             {list.title}
           </Text>
+          {tagText ? (
+            <Text style={styles.tags} numberOfLines={1}>
+              {tagText}
+            </Text>
+          ) : null}
           <Text style={styles.meta} numberOfLines={1}>
             {summary}
           </Text>
@@ -93,25 +81,9 @@ const styles = StyleSheet.create({
   },
   main: { flex: 1 },
   pressed: { opacity: 0.75 },
-  thumb: {
-    aspectRatio: 4 / 3,
-    backgroundColor: Colors.grid,
-    padding: 1,
-    gap: 1,
-  },
-  thumbRow: { flex: 1, flexDirection: 'row', gap: 1 },
-  thumbLabel: { width: '22%', alignItems: 'center', justifyContent: 'center' },
-  thumbLabelText: { fontSize: 10, fontWeight: '700', color: Colors.tierInk },
-  thumbItems: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 1,
-    padding: 1,
-    backgroundColor: Colors.rowBackground,
-  },
-  thumbTile: { aspectRatio: 1, height: '100%', backgroundColor: Colors.tile, opacity: 0.85 },
   text: { padding: Spacing.sm, gap: 2 },
   title: { ...Type.label, fontSize: 15, color: Colors.ink },
   meta: { fontSize: 12, color: Colors.inkMuted },
+  tags: { fontSize: 12, fontWeight: '700', color: Colors.primary },
   delete: { position: 'absolute', top: 6, right: 6 },
 });

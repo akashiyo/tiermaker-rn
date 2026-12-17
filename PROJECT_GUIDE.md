@@ -42,7 +42,8 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 
 ### Home screen ("Rank It!")
 
-- Shows your lists in a **two-column grid**, most recently edited first. Each card's thumbnail is a miniature of the tier table: colored labels, plus one small block per ranked item. Under it are the title, the item and ranked counts, and when the list was last edited.
+- Shows your lists in a **two-column grid**, most recently edited first. Each card's picture is the list's **cover image** if it has one; otherwise (or if the file is missing) it falls back to the default miniature of the tier table: colored labels, plus one small block per ranked item. Under it are the title, its tags (e.g. `#films #2024`), the item and ranked counts, and when the list was last edited.
+- **Filter by tag:** when at least one list has tags, a row of chips appears under the heading: **All** plus every tag with how many lists use it (most used first). Tap a tag to show only the lists that have it; tap it again, or **All**, to show everything. The filter is not saved; it resets when you leave the screen.
 - **Tap a card** to open the editor.
 - **Tap the X icon** (top-right of the thumbnail) to delete the list. You are asked to confirm, because deletion cannot be undone.
 - **New tier list** (the floating button) opens the create screen.
@@ -54,6 +55,8 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 ### Create screen ("New tier list")
 
 1. Enter a **title** (required, up to 60 characters).
+   - Optionally add **tags** (`#films`, `#2024`…): type one or several (separated by `#`, commas or semicolons) and tap **Add** or press Enter. Tags are lowercased, spaces become `-`, and only letters (accents included), digits, `-` and `_` are kept, so `#Jeux Vidéo` becomes `#jeux-vidéo`. Up to 10 tags per list, 24 characters each; duplicates are refused. A tag still typed in the field when you create the list is added too.
+   - Optionally pick a **cover image** (iOS/Android): it opens the photo library with a 4:3 crop, the shape of the home card. The preview shows exactly what the card will look like; without a cover it shows the default miniature.
 2. Add **items one by one** in the "New item" card: type a **name** (required, up to 40 characters) and optionally **pick an image** (tap the tile or the image button; a square crop opens). The preview tile shows the picture, or the name when there's no image. Tap **Add item** (or press Enter). Added items appear above as tiles with an X button to remove them (at least 1, up to 200 items).
 3. **Quick add** (collapsed by default): type several names, one per line, to add them without images.
 4. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates. The sample-pack card can be closed with its X button; this is remembered on the device, and a small "Show sample packs" link brings it back.
@@ -92,6 +95,8 @@ Tap a row's **label cell** or its **gear** icon to open the **Row settings** dia
 **Options menu**
 
 - _Rename list_
+- _Add a cover_ / _Change the cover_: choose, change or remove the list's cover image (saved right away, with a live preview of the card). Removing it asks for confirmation and brings back the default miniature.
+- _Add tags_ / _Edit tags (n)_: add or remove tags; changes apply right away, **Done** closes the dialog (and adds a tag still typed in the field). The list's tags are also shown as chips under its title in the editor; tapping them opens the same dialog.
 - _Add or edit items_: opens the Items screen
 - _Add a row_: up to 12 tiers
 - _Reset all to Unranked_: asks for confirmation; your tiers are kept
@@ -137,8 +142,8 @@ Tap a row's **label cell** or its **gear** icon to open the **Row settings** dia
 - **Key:** `rankit.tierlists.v1`. It holds one JSON value: `{ "version": 1, "lists": [ ... ] }`.
 - **Backup key:** `rankit.tierlists.corrupt-backup`. It is only written when you choose **Start fresh** after a "damaged data" error. The unreadable data is copied there before the main key is cleared.
 - **Self-repair:** when lists load, each one is checked (`repairTierList`). References to items that don't exist are dropped. Duplicated placements keep the first one. Items that aren't placed anywhere go to Unranked, so nothing is lost.
-- **Images:** stored as files in the app's private documents folder, under `item-images/`. Each picture is shrunk once at import (shorter side ≤ 400 px; JPEG at 80% quality, or PNG to keep transparency), so a picture usually takes tens of KB. Lists store only the file _name_, never a full path.
-  - Files that no longer belong to any item are deleted automatically, but only after the change that removed them has been saved. This happens when you remove or replace an image, delete an item, or delete a list.
+- **Images:** stored as files in the app's private documents folder, under `item-images/`. Each picture is shrunk once at import (shorter side ≤ 400 px for item pictures, ≤ 720 px for list covers; JPEG at 80% quality, or PNG to keep transparency), so a picture usually takes tens of KB. Lists store only the file _name_, never a full path.
+  - Files that no longer belong to any item or list cover are deleted automatically, but only after the change that removed them has been saved. This happens when you remove or replace an image or a cover, delete an item, or delete a list.
   - On startup, leftover files are also removed, for example from a discarded "New tier list" form or a crash.
   - The originals in your photo library are never modified.
 - **Uninstalling the app deletes all lists and their images.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) _may_ include app data, depending on the user's device settings. The app does not rely on that.
@@ -173,11 +178,14 @@ TierMaker/
     │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
     │   │   └── editor-sheet.tsx   # editor dialog: options, row settings, item actions
     │   ├── ui/                    # generic UI: button, icon (all app icons, via expo-symbols),
-    │   │                          #   icon-button, text-field, sheet, toast,
+    │   │                          #   icon-button, tag-chip, text-field, sheet, toast,
     │   │                          #   confirm-host (in-app yes/no dialog behind confirmAsync),
     │   │                          #   prompt-form, text-prompt-sheet, state-view (loading/empty/error)
     │   ├── list-card.tsx          # Home list card
+    │   ├── list-cover.tsx         # card picture: cover image, or the tier-table miniature
+    │   ├── cover-editor.tsx       # preview + Choose/Change/Remove list cover
     │   ├── item-composer.tsx      # "New item" card: name + optional image
+    │   ├── tag-editor.tsx         # add/remove #tags (create screen, editor dialog)
     │   ├── item-image-editor.tsx  # preview + Choose/Change/Remove image for one item
     │   └── save-status.tsx        # autosave indicator / failure banner
     ├── constants/
@@ -314,7 +322,7 @@ Example: a "Duplicate list" action.
 | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npx tsc --noEmit`                                                                                             | Passes                                                                                                                                                                                                                                                                                                           |
 | `npx expo lint` (ESLint + React Compiler rules)                                                                | Passes: 0 errors, 0 warnings                                                                                                                                                                                                                                                                                     |
-| `npm test` (18 unit tests: moves, ordering, tiers, items, images, data repair, validation, duplicates, limits) | Passes: all pass                                                                                                                                                                                                                                                                                                 |
+| `npm test` (28 unit tests: moves, ordering, tiers, items, images, covers, tags, data repair, validation, duplicates, limits) | Passes: all pass                                                                                                                                                                                                                                                                                                 |
 | `npx expo-doctor`                                                                                              | Passes: 20/20 checks                                                                                                                                                                                                                                                                                             |
 | `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle)                   | Passes: all three bundle                                                                                                                                                                                                                                                                                         |
 | **Running on a physical device or emulator**                                                                   | **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), the photo picker / crop / resize flow, layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |

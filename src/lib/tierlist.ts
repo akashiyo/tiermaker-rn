@@ -16,7 +16,7 @@ import {
   type TierPreset,
   UNRANKED,
 } from './types.ts';
-import { normalizeLabel } from './validation.ts';
+import { labelKey, normalizeLabel, sanitizeTags } from './validation.ts';
 
 /** Safe image file names only (no paths), e.g. "img_lx2k9a01f3k2zq.jpg". */
 export const IMAGE_NAME_PATTERN = /^[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/i;
@@ -30,6 +30,9 @@ export function createTierList(input: {
   /** Plain labels, or labels with an imported image. */
   itemLabels: readonly (string | NewItem)[];
   tiers?: readonly TierPreset[];
+  tags?: readonly string[];
+  /** Stored cover image file name. */
+  cover?: string;
   now?: number;
 }): TierList {
   const now = input.now ?? Date.now();
@@ -52,6 +55,8 @@ export function createTierList(input: {
     })),
     unrankedIds,
     items,
+    tags: sanitizeTags(input.tags ?? []),
+    ...(input.cover ? { cover: input.cover } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -128,6 +133,39 @@ export function renameList(list: TierList, title: string): TierList {
   return touch({ ...list, title: clean });
 }
 
+/** Sets (or with `undefined`, removes) the list's cover image file name. */
+export function setCover(list: TierList, cover: string | undefined): TierList {
+  if (list.cover === cover) return list;
+  if (cover) return touch({ ...list, cover });
+  const { cover: _removed, ...rest } = list;
+  return touch(rest);
+}
+
+/** Replaces the list's tags (normalized, de-duplicated, capped). */
+export function setTags(list: TierList, tags: readonly string[]): TierList {
+  const clean = sanitizeTags(tags);
+  if (clean.length === list.tags.length && clean.every((t, i) => t === list.tags[i])) return list;
+  return touch({ ...list, tags: clean });
+}
+
+/** Every tag used across `lists`, with how many lists use it: most used first, then alphabetical. */
+export function tagCounts(lists: readonly TierList[]): { tag: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const list of lists) {
+    for (const tag of list.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'fr'));
+}
+
+/** Lists carrying `tag` (all lists when `tag` is null). */
+export function filterByTag(lists: readonly TierList[], tag: string | null): TierList[] {
+  if (!tag) return [...lists];
+  const key = labelKey(tag);
+  return lists.filter((l) => l.tags.some((t) => labelKey(t) === key));
+}
+
 /** Moves every item back to the unranked pool, keeping tier order. */
 export function resetPlacements(list: TierList): TierList {
   if (rankedCount(list) === 0) return list;
@@ -170,10 +208,11 @@ export function setItemImage(list: TierList, itemId: ItemId, image: string | und
   return touch({ ...list, items: { ...list.items, [itemId]: next } });
 }
 
-/** Every image file name referenced by any item in `lists`. */
+/** Every image file name referenced by `lists` (item pictures and list covers). */
 export function referencedImages(lists: readonly TierList[]): Set<string> {
   const names = new Set<string>();
   for (const list of lists) {
+    if (list.cover) names.add(list.cover);
     for (const item of Object.values(list.items)) if (item.image) names.add(item.image);
   }
   return names;
@@ -345,6 +384,9 @@ export function repairTierList(raw: unknown): TierList | null {
     tiers,
     unrankedIds,
     items,
+    // Lists saved before tags existed simply get none.
+    tags: sanitizeTags(stringArray(raw.tags)),
+    ...(typeof raw.cover === 'string' && IMAGE_NAME_PATTERN.test(raw.cover) ? { cover: raw.cover } : {}),
     createdAt,
     updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : createdAt,
   };

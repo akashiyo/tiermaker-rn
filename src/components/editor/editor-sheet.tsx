@@ -1,7 +1,9 @@
-import { type ReactNode, useCallback, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { CoverEditor } from '@/components/cover-editor';
 import { ItemImageEditor } from '@/components/item-image-editor';
+import { TagEditor } from '@/components/tag-editor';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { PromptForm } from '@/components/ui/prompt-form';
@@ -23,14 +25,18 @@ import {
   renameList,
   renameTier,
   resetPlacements,
+  setCover,
   setItemImage,
+  setTags,
 } from '@/lib/tierlist';
 import { type ContainerId, type ItemId, type TierId, type TierList, UNRANKED } from '@/lib/types';
-import { validateItemLabel, validateTierLabel, validateTitle } from '@/lib/validation';
+import { parseTags, validateItemLabel, validateTierLabel, validateTitle } from '@/lib/validation';
 
 export type EditorSheetState =
   | { kind: 'menu' }
   | { kind: 'renameList' }
+  | { kind: 'tags' }
+  | { kind: 'cover' }
   | { kind: 'addTier' }
   | { kind: 'tier'; tierId: TierId }
   | { kind: 'item'; itemId: ItemId }
@@ -91,6 +97,8 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       <MenuBody
         list={list}
         onRename={() => setState({ kind: 'renameList' })}
+        onEditTags={() => setState({ kind: 'tags' })}
+        onEditCover={() => setState({ kind: 'cover' })}
         onAddTier={() => setState({ kind: 'addTier' })}
         onEditItems={() => {
           close();
@@ -112,6 +120,31 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         // Ask while the dialog is still open; the screen closes it once confirmed.
         onDelete={onDeleteList}
       />
+    );
+  } else if (state?.kind === 'tags') {
+    title = 'Tags de la liste';
+    body = (
+      <TagsBody
+        tags={list.tags}
+        onChange={(tags) => update((l) => setTags(l, tags))}
+        onDirtyChange={setDirty}
+        onDone={(changed) => {
+          close();
+          if (changed) onNotify('Tags enregistrés');
+        }}
+      />
+    );
+  } else if (state?.kind === 'cover') {
+    title = 'Couverture';
+    body = (
+      <>
+        <CoverEditor
+          list={list}
+          // Saved right away; the live preview is the confirmation.
+          onChange={(cover) => update((l) => setCover(l, cover))}
+        />
+        <Button label="Terminé" onPress={close} />
+      </>
     );
   } else if (state?.kind === 'renameList') {
     title = 'Renommer la liste';
@@ -308,6 +341,8 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
 function MenuBody({
   list,
   onRename,
+  onEditTags,
+  onEditCover,
   onAddTier,
   onEditItems,
   onReset,
@@ -315,6 +350,8 @@ function MenuBody({
 }: {
   list: TierList;
   onRename: () => void;
+  onEditTags: () => void;
+  onEditCover: () => void;
   onAddTier: () => void;
   onEditItems: () => void;
   onReset: () => void;
@@ -323,6 +360,18 @@ function MenuBody({
   return (
     <View style={styles.menu}>
       <Button label="Renommer la liste" icon="edit" variant="secondary" onPress={onRename} />
+      <Button
+        label={list.tags.length ? `Modifier les tags (${list.tags.length})` : 'Ajouter des tags'}
+        icon="tag"
+        variant="secondary"
+        onPress={onEditTags}
+      />
+      <Button
+        label={list.cover ? 'Changer la couverture' : 'Ajouter une couverture'}
+        icon="image"
+        variant="secondary"
+        onPress={onEditCover}
+      />
       <Button label="Ajouter ou modifier des éléments" icon="list" variant="secondary" onPress={onEditItems} />
       <Button
         label="Ajouter une ligne"
@@ -340,6 +389,41 @@ function MenuBody({
       />
       <Button label="Supprimer la liste" icon="delete" variant="danger" onPress={onDelete} />
     </View>
+  );
+}
+
+/** Tag editor inside the dialog: changes apply immediately; "Terminé" also adds any typed tag. */
+function TagsBody({
+  tags,
+  onChange,
+  onDirtyChange,
+  onDone,
+}: {
+  tags: readonly string[];
+  onChange: (tags: string[]) => void;
+  onDirtyChange: (dirty: boolean) => void;
+  onDone: (changed: boolean) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  const [initial] = useState(() => tags.join(' '));
+
+  useEffect(() => {
+    onDirtyChange(draft.trim() !== '');
+  }, [draft, onDirtyChange]);
+
+  const done = () => {
+    const pending = parseTags(draft);
+    const next = pending.length ? [...tags, ...pending] : [...tags];
+    if (pending.length) onChange(next);
+    onDirtyChange(false);
+    onDone(next.join(' ') !== initial);
+  };
+
+  return (
+    <>
+      <TagEditor tags={tags} onChange={onChange} draft={draft} onDraftChange={setDraft} />
+      <Button label="Terminé" onPress={done} />
+    </>
   );
 }
 

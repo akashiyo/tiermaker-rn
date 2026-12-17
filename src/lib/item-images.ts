@@ -22,6 +22,8 @@ export const imagesSupported = Platform.OS === 'ios' || Platform.OS === 'android
 
 /** Longest edge kept for the *shorter* side of an image, in pixels. */
 const IMAGE_MAX_SIDE = 400;
+/** List covers fill a whole card, so they keep a bit more detail. */
+const COVER_MAX_SIDE = 720;
 const FOLDER = 'item-images';
 
 function imagesDir(): Directory {
@@ -37,17 +39,17 @@ export function imageUri(name: string): string | null {
 }
 
 /** Resizes and copies a picked image into app storage. Returns the stored file name. */
-async function importAsset(asset: ImagePicker.ImagePickerAsset): Promise<string> {
+async function importAsset(asset: ImagePicker.ImagePickerAsset, maxSide = IMAGE_MAX_SIDE): Promise<string> {
   const isPng = asset.mimeType === 'image/png' || /\.png$/i.test(asset.fileName ?? asset.uri);
   const { width, height } = asset;
 
   let context = ImageManipulator.manipulate(asset.uri);
   if (width > 0 && height > 0) {
-    if (Math.min(width, height) > IMAGE_MAX_SIDE) {
-      context = context.resize(width <= height ? { width: IMAGE_MAX_SIDE } : { height: IMAGE_MAX_SIDE });
+    if (Math.min(width, height) > maxSide) {
+      context = context.resize(width <= height ? { width: maxSide } : { height: maxSide });
     }
   } else {
-    context = context.resize({ width: IMAGE_MAX_SIDE }); // unknown size: cap the width
+    context = context.resize({ width: maxSide }); // unknown size: cap the width
   }
   const rendered = await context.renderAsync();
   const saved = await rendered.saveAsync({
@@ -79,6 +81,21 @@ export async function pickItemImage(): Promise<string | null> {
   });
   if (result.canceled || !result.assets[0]) return null;
   return importAsset(result.assets[0]);
+}
+
+/**
+ * Lets the user pick a list cover, cropped to 4:3 (the shape of the home
+ * card preview). Returns the stored file name, or null if canceled.
+ */
+export async function pickCoverImage(): Promise<string | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [4, 3],
+    quality: 1,
+  });
+  if (result.canceled || !result.assets[0]) return null;
+  return importAsset(result.assets[0], COVER_MAX_SIDE);
 }
 
 /** Deletes stored image files by name. Missing files are ignored. */

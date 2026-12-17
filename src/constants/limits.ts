@@ -6,4 +6,7 @@ export const LIMITS = {
   maxTiers: 12,
   minTiers: 1,
   maxItems: 200,
+  /** Tags: characters per tag (without the #) and tags per list. */
+  tagMax: 24,
+  maxTags: 10,
 } as const;

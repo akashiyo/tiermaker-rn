@@ -30,6 +30,8 @@ const ICONS = {
   trophy: { ios: 'trophy', android: 'trophy' },
   sparkles: { ios: 'sparkles', android: 'auto_awesome' },
   arrowForward: { ios: 'arrow.right', android: 'arrow_forward' },
+  tag: { ios: 'number', android: 'tag' },
+  filter: { ios: 'line.3.horizontal.decrease', android: 'filter_list' },
 } as const satisfies Record<string, { ios: SFName; android: MaterialName }>;
 
 type SymbolName = Exclude<SymbolViewProps['name'], string>;

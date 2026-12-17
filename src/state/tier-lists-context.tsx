@@ -45,7 +45,12 @@ interface TierListsContextValue {
   startFresh: () => Promise<void>;
   getList: (id: ListId) => TierList | undefined;
   /** Returns null if lists haven't loaded (writing would overwrite data). */
-  createList: (input: { title: string; itemLabels: readonly (string | NewItem)[] }) => TierList | null;
+  createList: (input: {
+    title: string;
+    itemLabels: readonly (string | NewItem)[];
+    tags?: readonly string[];
+    cover?: string;
+  }) => TierList | null;
   /** Applies a pure updater (see lib/tierlist.ts) and autosaves. */
   updateList: (id: ListId, updater: (list: TierList) => TierList) => void;
   deleteList: (id: ListId) => void;
@@ -171,7 +176,12 @@ export function TierListsProvider({ children }: { children: ReactNode }) {
   const getList = useCallback((id: ListId) => lists.find((l) => l.id === id), [lists]);
 
   const createList = useCallback(
-    (input: { title: string; itemLabels: readonly (string | NewItem)[] }) => {
+    (input: {
+      title: string;
+      itemLabels: readonly (string | NewItem)[];
+      tags?: readonly string[];
+      cover?: string;
+    }) => {
       const list = createTierList(input);
       return commit([list, ...listsRef.current]) ? list : null;
     },

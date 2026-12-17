@@ -19,6 +19,10 @@ import {
   repairTierList,
   resetPlacements,
   setItemImage,
+  setTags,
+  setCover,
+  filterByTag,
+  tagCounts,
 } from '../tierlist.ts';
 import { type TierList, UNRANKED } from '../types.ts';
 
@@ -201,5 +205,58 @@ describe('images', () => {
     assert.equal(repaired.items.a.image, 'img_a.webp');
     assert.equal(repaired.items.b.image, undefined);
     assert.equal(repaired.items.c.image, undefined);
+  });
+});
+
+describe('tags', () => {
+  test('createTierList and setTags store normalized unique tags', () => {
+    let list = createTierList({ title: 'Films', itemLabels: ['A'], tags: ['#Films', 'films', '#2024'], now: 1 });
+    assert.deepEqual(list.tags, ['films', '2024']);
+    list = setTags(list, ['#séries']);
+    assert.deepEqual(list.tags, ['séries']);
+    assert.equal(setTags(list, ['séries']), list, 'no-op returns same list');
+  });
+
+  test('repairTierList gives old lists an empty tag array and cleans bad tags', () => {
+    const old = repairTierList({ id: 'l', title: 'Old', tiers: [], unrankedIds: [], items: {} });
+    assert.deepEqual(old?.tags, []);
+    const messy = repairTierList({ id: 'l', title: 'X', tags: ['#A', 42, 'a', ''] });
+    assert.deepEqual(messy?.tags, ['a']);
+  });
+
+  test('tagCounts and filterByTag', () => {
+    const a = createTierList({ title: 'A', itemLabels: ['x'], tags: ['films', 'top'] });
+    const b = createTierList({ title: 'B', itemLabels: ['x'], tags: ['films'] });
+    const c = createTierList({ title: 'C', itemLabels: ['x'] });
+    assert.deepEqual(tagCounts([a, b, c]), [
+      { tag: 'films', count: 2 },
+      { tag: 'top', count: 1 },
+    ]);
+    assert.deepEqual(filterByTag([a, b, c], 'films').map((l) => l.title), ['A', 'B']);
+    assert.equal(filterByTag([a, b, c], null).length, 3);
+  });
+});
+
+describe('cover', () => {
+  test('setCover sets, replaces and removes the cover', () => {
+    let list = createTierList({ title: 'C', itemLabels: ['x'], cover: 'img_a.jpg', now: 1 });
+    assert.equal(list.cover, 'img_a.jpg');
+    list = setCover(list, 'img_b.png');
+    assert.equal(list.cover, 'img_b.png');
+    assert.equal(setCover(list, 'img_b.png'), list, 'no-op returns same list');
+    list = setCover(list, undefined);
+    assert.equal('cover' in list, false);
+  });
+
+  test('referencedImages includes covers so their files are kept, and freed once removed', () => {
+    const list = createTierList({ title: 'C', itemLabels: [{ label: 'x', image: 'img_item.jpg' }], cover: 'img_cover.jpg' });
+    assert.deepEqual([...referencedImages([list])].sort(), ['img_cover.jpg', 'img_item.jpg']);
+    assert.deepEqual([...referencedImages([setCover(list, undefined)])], ['img_item.jpg']);
+  });
+
+  test('repairTierList keeps a valid cover and drops unsafe ones', () => {
+    assert.equal(repairTierList({ id: 'l', title: 'X', cover: 'img_c.webp' })?.cover, 'img_c.webp');
+    assert.equal(repairTierList({ id: 'l', title: 'X', cover: '../etc/passwd' })?.cover, undefined);
+    assert.equal(repairTierList({ id: 'l', title: 'X' })?.cover, undefined);
   });
 });

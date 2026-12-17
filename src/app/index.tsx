@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ListCard } from '@/components/list-card';
 import { SaveStatus } from '@/components/save-status';
 import { Button } from '@/components/ui/button';
 import { StateView } from '@/components/ui/state-view';
+import { TagChip } from '@/components/ui/tag-chip';
 import { APP_TAGLINE } from '@/constants/app';
 import { Colors, MaxContentWidth, Spacing, Type } from '@/constants/theme';
 import { confirmAsync } from '@/lib/confirm';
+import { filterByTag, tagCounts } from '@/lib/tierlist';
 import type { TierList } from '@/lib/types';
 import { useTierLists } from '@/state/tier-lists-context';
 
@@ -17,6 +20,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { status, loadError, loadErrorIsCorrupt, lists, reload, startFresh, deleteList, saveState } =
     useTierLists();
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
 
   const openNew = () => router.push('/new');
 
@@ -67,8 +71,12 @@ export default function HomeScreen() {
   }
 
   const sorted = [...lists].sort((a, b) => b.updatedAt - a.updatedAt);
+  const tags = tagCounts(lists);
+  // If the selected tag no longer exists (list deleted or untagged), show everything.
+  const activeTag = selectedTag && tags.some((t) => t.tag === selectedTag) ? selectedTag : null;
+  const shown = filterByTag(sorted, activeTag);
   // Two-column grid; pad odd counts with an empty cell so cards stay equal width.
-  const cells: (TierList | null)[] = sorted.length % 2 === 1 ? [...sorted, null] : sorted;
+  const cells: (TierList | null)[] = shown.length % 2 === 1 ? [...shown, null] : shown;
 
   return (
     <View style={styles.root}>
@@ -85,6 +93,34 @@ export default function HomeScreen() {
             </Text>
             <Text style={styles.tagline}>{APP_TAGLINE}</Text>
             {saveState === 'error' ? <SaveStatus /> : null}
+            {tags.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filters}
+                style={styles.filterBar}
+                accessibilityLabel="Filtrer par tag"
+              >
+                <TagChip
+                  text="Toutes"
+                  count={lists.length}
+                  selected={activeTag === null}
+                  onPress={() => setSelectedTag(null)}
+                  accessibilityLabel={`Toutes les listes, ${lists.length}`}
+                />
+                {tags.map(({ tag, count }) => (
+                  <TagChip
+                    key={tag}
+                    tag={tag}
+                    count={count}
+                    selected={activeTag === tag}
+                    // Tapping the active tag again clears the filter.
+                    onPress={() => setSelectedTag(activeTag === tag ? null : tag)}
+                    accessibilityLabel={`Filtrer par #${tag}, ${count} liste${count > 1 ? 's' : ''}`}
+                  />
+                ))}
+              </ScrollView>
+            ) : null}
           </View>
         }
         ListEmptyComponent={
@@ -130,6 +166,8 @@ const styles = StyleSheet.create({
   header: { paddingTop: Spacing.sm, paddingBottom: Spacing.lg, gap: Spacing.xs },
   sectionTitle: { ...Type.hero, color: Colors.ink },
   tagline: { ...Type.small, color: Colors.inkMuted },
+  filterBar: { marginTop: Spacing.md, marginHorizontal: -Spacing.lg },
+  filters: { gap: Spacing.sm, paddingHorizontal: Spacing.lg },
   columns: { gap: Spacing.md },
   spacer: { flex: 1 },
   fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },

@@ -18,6 +18,7 @@ import { UnrankedTray } from "@/components/editor/unranked-tray";
 import { SaveStatus } from "@/components/save-status";
 import { Button } from "@/components/ui/button";
 import { StateView } from "@/components/ui/state-view";
+import { TagChip } from "@/components/ui/tag-chip";
 import { useToast } from "@/components/ui/toast";
 import { LIMITS } from "@/constants/limits";
 import { Colors, MaxContentWidth, Spacing, Type } from "@/constants/theme";
@@ -129,6 +130,7 @@ export default function EditorScreen() {
             update((l) => moveTier(l, tierId, direction))
           }
           onAddTier={() => setSheet({ kind: "addTier" })}
+          onEditTags={() => setSheet({ kind: "tags" })}
           onEditItems={() =>
             router.push({
               pathname: "/list/[id]/items",
@@ -158,12 +160,14 @@ function EditorBody({
   onEditTier,
   onMoveTier,
   onAddTier,
+  onEditTags,
   onEditItems,
 }: {
   list: TierList;
   onEditTier: (tierId: string) => void;
   onMoveTier: (tierId: string, direction: -1 | 1) => void;
   onAddTier: () => void;
+  onEditTags: () => void;
   onEditItems: () => void;
 }) {
   const { attachRoot, onRootLayout, scroll } = useDrag();
@@ -205,6 +209,25 @@ function EditorBody({
           >
             {list.title}
           </Text>
+          <View style={styles.tags}>
+            {list.tags.map((tag) => (
+              <TagChip
+                key={tag}
+                tag={tag}
+                size="sm"
+                onPress={onEditTags}
+                accessibilityLabel={`Tag #${tag}, modifier les tags`}
+              />
+            ))}
+            <TagChip
+              text={list.tags.length ? "Modifier" : "+ Ajouter des tags"}
+              size="sm"
+              onPress={onEditTags}
+              accessibilityLabel={
+                list.tags.length ? "Modifier les tags" : "Ajouter des tags"
+              }
+            />
+          </View>
           <Text style={styles.hint}>
             Appui long = glisser. Appui simple = modifier.
           </Text>
@@ -254,6 +277,14 @@ const styles = StyleSheet.create({
     ...Type.title,
     color: Colors.ink,
     textAlign: "center",
+    paddingHorizontal: Spacing.lg,
+  },
+  tags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: Spacing.xs,
+    marginTop: Spacing.xs,
     paddingHorizontal: Spacing.lg,
   },
   hint: {

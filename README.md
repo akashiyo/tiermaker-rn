@@ -1,4 +1,4 @@
-# Rank It!
+# Rank It! with TierMaker
 
 An offline tier-list maker for phones, built with Expo (SDK 58), React Native, and TypeScript. Lists are stored on the device with AsyncStorage.
 

@@ -1,4 +1,4 @@
-import { Alert, Platform } from 'react-native';
+import type { IconName } from '@/components/ui/icon';
 
 export interface ConfirmOptions {
   title: string;
@@ -6,33 +6,45 @@ export interface ConfirmOptions {
   confirmText?: string;
   cancelText?: string;
   destructive?: boolean;
+  /** Icon shown above the title. Defaults to "warning" (destructive) or "question". */
+  icon?: IconName;
 }
 
-export interface ConfirmRequest extends Required<Pick<ConfirmOptions, 'confirmText' | 'cancelText'>> {
+export interface ConfirmRequest {
   title: string;
   message?: string;
+  confirmText: string;
+  cancelText: string;
   destructive: boolean;
+  icon: IconName;
+}
+
+/** Immutable state read by <ConfirmHost/> through useSyncExternalStore. */
+export interface ConfirmSnapshot {
+  /** The question waiting for an answer, or null. */
+  request: ConfirmRequest | null;
+  /** Last question shown, kept so the dialog keeps its content while fading out. */
+  last: ConfirmRequest | null;
+  /** The host that must display the question: the most recently activated one. */
+  topHost: number | null;
 }
 
 /**
  * Yes/no dialog drawn by the app itself (see components/ui/confirm-host.tsx),
  * so it matches the rest of the UI on iOS, Android and web.
  *
- * Several <ConfirmHost/> can be mounted (root layout, modal screens, inside
- * dialogs); the most recently mounted one shows the request, so the dialog
- * always appears on top of whatever is currently presented.
- * If no host is mounted, falls back to the platform dialog.
+ * Several hosts can be active at once (root layout, modal screens, open
+ * dialogs); the most recently activated one shows the question, so it always
+ * appears above whatever is currently presented.
  */
-let current: { request: ConfirmRequest; resolve: (ok: boolean) => void } | null = null;
-/** Last request shown, kept so the dialog keeps its content while fading out. */
-let last: ConfirmRequest | null = null;
-let version = 0;
+let snapshot: ConfirmSnapshot = { request: null, last: null, topHost: null };
+let resolveCurrent: ((ok: boolean) => void) | null = null;
 let nextHostId = 1;
 const hosts: number[] = [];
 const listeners = new Set<() => void>();
 
-function emit() {
-  version++;
+function publish(next: Partial<ConfirmSnapshot>) {
+  snapshot = { ...snapshot, ...next, topHost: hosts[hosts.length - 1] ?? null };
   for (const listener of listeners) listener();
 }
 
@@ -43,26 +55,23 @@ export const confirmStore = {
       listeners.delete(listener);
     };
   },
-  getVersion: () => version,
-  getRequest: () => current?.request ?? null,
-  getLastRequest: () => last,
-  topHost: () => hosts[hosts.length - 1] ?? null,
+  getSnapshot: (): ConfirmSnapshot => snapshot,
   /** Pure id allocation (safe in a useState initializer). */
   allocateHostId: () => nextHostId++,
-  registerHost(id: number) {
-    hosts.push(id);
-    emit();
+  activateHost(id: number) {
+    if (!hosts.includes(id)) hosts.push(id);
+    publish({});
   },
-  unregisterHost(id: number) {
+  deactivateHost(id: number) {
     const index = hosts.indexOf(id);
     if (index >= 0) hosts.splice(index, 1);
-    emit();
+    publish({});
   },
   settle(ok: boolean) {
-    const pending = current;
-    current = null;
-    emit();
-    pending?.resolve(ok);
+    const resolve = resolveCurrent;
+    resolveCurrent = null;
+    publish({ request: null });
+    resolve?.(ok);
   },
 };
 
@@ -72,32 +81,19 @@ export function confirmAsync({
   confirmText = 'OK',
   cancelText = 'Annuler',
   destructive = false,
+  icon,
 }: ConfirmOptions): Promise<boolean> {
-  const request: ConfirmRequest = { title, message, confirmText, cancelText, destructive };
-  if (hosts.length === 0) return platformConfirm(request);
+  const request: ConfirmRequest = {
+    title,
+    message,
+    confirmText,
+    cancelText,
+    destructive,
+    icon: icon ?? (destructive ? 'warning' : 'question'),
+  };
   return new Promise((resolve) => {
-    current?.resolve(false); // a newer question replaces an unanswered one
-    current = { request, resolve };
-    last = request;
-    emit();
-  });
-}
-
-/** Fallback: native Alert on iOS/Android, window.confirm on web. */
-function platformConfirm({ title, message, confirmText, cancelText, destructive }: ConfirmRequest): Promise<boolean> {
-  if (Platform.OS === 'web') {
-    const text = message ? `${title}\n\n${message}` : title;
-    return Promise.resolve(typeof window !== 'undefined' && window.confirm(text));
-  }
-  return new Promise((resolve) => {
-    Alert.alert(
-      title,
-      message,
-      [
-        { text: cancelText, style: 'cancel', onPress: () => resolve(false) },
-        { text: confirmText, style: destructive ? 'destructive' : 'default', onPress: () => resolve(true) },
-      ],
-      { cancelable: true, onDismiss: () => resolve(false) },
-    );
+    resolveCurrent?.(false); // a newer question replaces an unanswered one
+    resolveCurrent = resolve;
+    publish({ request, last: request });
   });
 }

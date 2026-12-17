@@ -10,6 +10,7 @@ import { UnrankedTray } from '@/components/editor/unranked-tray';
 import { SaveStatus } from '@/components/save-status';
 import { Button } from '@/components/ui/button';
 import { StateView } from '@/components/ui/state-view';
+import { useToast } from '@/components/ui/toast';
 import { LIMITS } from '@/constants/limits';
 import { Colors, MaxContentWidth, Spacing, Type } from '@/constants/theme';
 import { confirmAsync } from '@/lib/confirm';
@@ -23,6 +24,7 @@ export default function EditorScreen() {
   const { status, getList, updateList, deleteList, saveState } = useTierLists();
   const [sheet, setSheet] = useState<EditorSheetState>(null);
   const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
   const list = id ? getList(id) : undefined;
 
   const goHome = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -51,7 +53,7 @@ export default function EditorScreen() {
         <Stack.Screen options={{ title: 'Introuvable' }} />
         <StateView
           kind="error"
-          emoji="🔍"
+          icon="search"
           title="Liste introuvable"
           message={status === 'error' ? 'Vos listes n’ont pas pu être chargées.' : 'Elle a peut-être été supprimée.'}
           actions={<Button label="Retour à mes listes" onPress={goHome} />}
@@ -68,6 +70,7 @@ export default function EditorScreen() {
       message: 'La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.',
       confirmText: 'Supprimer',
       destructive: true,
+      icon: 'delete',
     });
     if (!ok) return;
     setSheet(null);
@@ -85,7 +88,7 @@ export default function EditorScreen() {
           headerRight: () => (
             <Button
               label="Options"
-              icon="⋯"
+              icon="more"
               variant="ghost"
               size="sm"
               accessibilityLabel="Options de la liste"
@@ -114,7 +117,9 @@ export default function EditorScreen() {
         update={update}
         onEditItems={() => router.push({ pathname: '/list/[id]/items', params: { id: list.id } })}
         onDeleteList={() => void onDeleteList()}
+        onNotify={toast.show}
       />
+      {toast.node}
     </>
   );
 }
@@ -173,7 +178,7 @@ function EditorBody({
           {list.tiers.length < LIMITS.maxTiers ? (
             <Button
               label="Ajouter une ligne"
-              icon="＋"
+              icon="add"
               variant="secondary"
               accessibilityLabel="Ajouter un rang"
               onPress={onAddTier}

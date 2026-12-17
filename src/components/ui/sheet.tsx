@@ -45,7 +45,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
             <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
               {title}
             </Text>
-            <IconButton glyph="✕" accessibilityLabel="Fermer" onPress={onRequestClose} size={40} />
+            <IconButton icon="close" accessibilityLabel="Fermer" onPress={onRequestClose} size={40} />
           </View>
           <ScrollView
             style={styles.body}
@@ -58,7 +58,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
         </View>
       </KeyboardAvoidingView>
       {/* Confirmations asked from inside this dialog appear above it. */}
-      <ConfirmHost />
+      <ConfirmHost active={visible} />
     </Modal>
   );
 }

@@ -125,7 +125,7 @@ export default function NewListScreen() {
                 <View key={it.label}>
                   <ChipFace label={it.label} image={it.image} size={64} />
                   <IconButton
-                    glyph="✕"
+                    icon="close"
                     variant="dangerSolid"
                     size={24}
                     accessibilityLabel={`Retirer ${it.label}`}
@@ -147,7 +147,7 @@ export default function NewListScreen() {
         <View style={styles.section}>
           <Button
             label={bulkOpen ? 'Masquer l’ajout rapide' : 'Ajout rapide : plusieurs noms d’un coup'}
-            icon={bulkOpen ? '▴' : '▾'}
+            icon={bulkOpen ? 'chevronUp' : 'chevronDown'}
             variant="ghost"
             size="sm"
             onPress={() => setBulkOpen((o) => !o)}
@@ -184,9 +184,7 @@ export default function NewListScreen() {
                 accessibilityLabel={`Ajouter les éléments d’exemple : ${pack.name}`}
                 style={({ pressed }) => [styles.pack, pressed && styles.packPressed]}
               >
-                <Text style={styles.packText}>
-                  {pack.emoji} {pack.name}
-                </Text>
+                <Text style={styles.packText}>{pack.name}</Text>
               </Pressable>
             ))}
           </View>

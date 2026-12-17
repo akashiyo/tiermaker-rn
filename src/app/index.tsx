@@ -26,6 +26,7 @@ export default function HomeScreen() {
       message: 'La liste sera définitivement supprimée de cet appareil. Cette action est irréversible.',
       confirmText: 'Supprimer',
       destructive: true,
+      icon: 'delete',
     });
     if (ok) deleteList(list.id);
   };
@@ -89,10 +90,10 @@ export default function HomeScreen() {
         ListEmptyComponent={
           <StateView
             kind="empty"
-            emoji="🏆"
+            icon="trophy"
             title="Aucune tier list pour l’instant"
             message="Crée ta première liste. Classe des fruits, des films, des snacks, tout ce que tu veux."
-            actions={<Button label="Créer une tier list" icon="＋" onPress={openNew} />}
+            actions={<Button label="Créer une tier list" icon="add" onPress={openNew} />}
           />
         }
         renderItem={({ item }) =>
@@ -110,7 +111,7 @@ export default function HomeScreen() {
       />
       {sorted.length > 0 ? (
         <View style={[styles.fabWrap, { bottom: insets.bottom + Spacing.lg }]} pointerEvents="box-none">
-          <Button label="Nouvelle tier list" icon="＋" onPress={openNew} style={styles.fab} />
+          <Button label="Nouvelle tier list" icon="add" onPress={openNew} style={styles.fab} />
         </View>
       ) : null}
     </View>

@@ -63,7 +63,7 @@ export default function EditItemsScreen() {
     return (
       <StateView
         kind="error"
-        emoji="🔍"
+        icon="search"
         title="Liste introuvable"
         actions={<Button label="Retour" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
       />
@@ -117,7 +117,7 @@ export default function EditItemsScreen() {
             />
             <Button
               label={bulkOpen ? 'Masquer l’ajout rapide' : 'Ajout rapide : plusieurs noms d’un coup'}
-              icon={bulkOpen ? '▴' : '▾'}
+              icon={bulkOpen ? 'chevronUp' : 'chevronDown'}
               variant="ghost"
               size="sm"
               onPress={() => setBulkOpen((o) => !o)}
@@ -181,13 +181,13 @@ export default function EditItemsScreen() {
                 <Text style={styles.itemWhere}>{where}</Text>
               </View>
               <IconButton
-                glyph="✎"
+                icon="edit"
                 variant="accent"
                 accessibilityLabel={`Renommer ${item.label}`}
                 onPress={() => setRenaming(item.id)}
               />
               <IconButton
-                glyph="✕"
+                icon="close"
                 variant="danger"
                 onPress={async () => {
                   const ok = await confirmAsync({
@@ -195,6 +195,7 @@ export default function EditItemsScreen() {
                     message: 'Il sera retiré de la liste.',
                     confirmText: 'Supprimer',
                     destructive: true,
+                    icon: 'delete',
                   });
                   if (ok) update((l) => removeItem(l, item.id));
                 }}

@@ -5,24 +5,32 @@ import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 import { confirmStore } from '@/lib/confirm';
 
 import { Button } from './button';
+import { Icon } from './icon';
 
 /**
  * Renders the dialogs requested with `confirmAsync`. Mount one at the root,
- * plus one inside anything presented natively above it (modal screens,
- * dialogs): only the most recently mounted host shows the dialog.
+ * plus one inside anything presented above it (modal screens, dialogs), with
+ * `active` set while that container is visible: the most recently activated
+ * host shows the dialog, so it always appears on top.
  */
-export function ConfirmHost() {
+export function ConfirmHost({ active = true }: { active?: boolean }) {
   const [hostId] = useState(confirmStore.allocateHostId);
   useEffect(() => {
-    confirmStore.registerHost(hostId);
-    return () => confirmStore.unregisterHost(hostId);
-  }, [hostId]);
+    if (!active) return;
+    confirmStore.activateHost(hostId);
+    return () => confirmStore.deactivateHost(hostId);
+  }, [active, hostId]);
 
-  useSyncExternalStore(confirmStore.subscribe, confirmStore.getVersion, confirmStore.getVersion);
-  const request = confirmStore.getRequest();
-  const visible = request !== null && confirmStore.topHost() === hostId;
+  // Read everything from the snapshot (not from the store directly) so React
+  // Compiler's memoization re-renders when a question arrives.
+  const { request, last, topHost } = useSyncExternalStore(
+    confirmStore.subscribe,
+    confirmStore.getSnapshot,
+    confirmStore.getSnapshot,
+  );
+  const visible = request !== null && topHost === hostId;
   // Keeps its content while the dialog fades out.
-  const content = confirmStore.getLastRequest();
+  const content = last;
 
   const cancel = () => confirmStore.settle(false);
 
@@ -43,22 +51,24 @@ export function ConfirmHost() {
               style={[styles.icon, { backgroundColor: content.destructive ? Colors.dangerSoft : Colors.primarySoft }]}
               importantForAccessibility="no-hide-descendants"
             >
-              <Text style={[styles.iconText, { color: content.destructive ? Colors.danger : Colors.primary }]}>
-                {content.destructive ? '!' : '?'}
-              </Text>
+              <Icon
+                name={content.icon}
+                size={26}
+                color={content.destructive ? Colors.danger : Colors.primary}
+              />
             </View>
             <Text style={styles.title} accessibilityRole="header">
               {content.title}
             </Text>
             {content.message ? <Text style={styles.message}>{content.message}</Text> : null}
+            {/* Stacked full-width buttons: long French labels never get cut off. */}
             <View style={styles.buttons}>
-              <Button label={content.cancelText} variant="secondary" onPress={cancel} style={styles.flex} />
               <Button
                 label={content.confirmText}
                 variant={content.destructive ? 'destructive' : 'primary'}
                 onPress={() => confirmStore.settle(true)}
-                style={styles.flex}
               />
+              <Button label={content.cancelText} variant="secondary" onPress={cancel} />
             </View>
           </View>
         ) : null}
@@ -82,9 +92,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   icon: { width: 52, height: 52, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
-  iconText: { fontSize: 26, fontWeight: '900' },
   title: { ...Type.title, color: Colors.ink, textAlign: 'center' },
   message: { ...Type.body, color: Colors.inkMuted, textAlign: 'center' },
-  buttons: { flexDirection: 'row', gap: Spacing.md, alignSelf: 'stretch', marginTop: Spacing.sm },
-  flex: { flex: 1 },
+  buttons: { gap: Spacing.sm, alignSelf: 'stretch', marginTop: Spacing.sm },
 });

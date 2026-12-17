@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type TextInputInstance,
 
 import { ChipFace } from '@/components/editor/item-chip';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { TextField } from '@/components/ui/text-field';
 import { LIMITS } from '@/constants/limits';
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
@@ -96,7 +97,7 @@ export function ItemComposer({ existingLabels, onAdd, atLimit = false, onDirtyCh
             <ChipFace label={preview} image={image} />
             {!image ? (
               <View style={styles.badge} importantForAccessibility="no-hide-descendants">
-                <Text style={styles.badgeText}>🖼</Text>
+                <Icon name="addImage" size={15} color={Colors.onPrimary} />
               </View>
             ) : null}
             {busy ? (
@@ -127,7 +128,7 @@ export function ItemComposer({ existingLabels, onAdd, atLimit = false, onDirtyCh
         <View style={styles.imageActions}>
           <Button
             label={image ? 'Changer l’image' : 'Ajouter une image (facultatif)'}
-            icon="🖼"
+            icon="image"
             variant="secondary"
             size="sm"
             onPress={() => void chooseImage()}
@@ -145,7 +146,7 @@ export function ItemComposer({ existingLabels, onAdd, atLimit = false, onDirtyCh
           {imageError}
         </Text>
       ) : null}
-      <Button label="Ajouter l’élément" icon="＋" onPress={add} disabled={busy || (attempted && !!error)} />
+      <Button label="Ajouter l’élément" icon="add" onPress={add} disabled={busy || (attempted && !!error)} />
     </View>
   );
 }
@@ -173,7 +174,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 13 },
   busy: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0,0,0,0.55)',

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ItemImageEditor } from '@/components/item-image-editor';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 import { PromptForm } from '@/components/ui/prompt-form';
 import { Sheet } from '@/components/ui/sheet';
 import { LIMITS } from '@/constants/limits';
@@ -42,13 +43,15 @@ interface EditorSheetProps {
   update: (updater: (list: TierList) => TierList) => void;
   onEditItems: () => void;
   onDeleteList: () => void;
+  /** Shows a short confirmation once a change is saved. */
+  onNotify: (message: string) => void;
 }
 
 /**
  * The editor's single bottom sheet. Its content switches by `state.kind`
  * (one native Modal at a time is more reliable than stacking them).
  */
-export function EditorSheet({ state, list, setState, update, onEditItems, onDeleteList }: EditorSheetProps) {
+export function EditorSheet({ state, list, setState, update, onEditItems, onDeleteList, onNotify }: EditorSheetProps) {
   const dirty = useRef(false);
   const setDirty = useCallback((d: boolean) => {
     dirty.current = d;
@@ -99,6 +102,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
             message: 'Les rangs sont conservés ; chaque élément retourne dans la zone des non classés.',
             confirmText: 'Réinitialiser',
             destructive: true,
+            icon: 'reset',
           });
           if (ok) {
             update(resetPlacements);
@@ -123,6 +127,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         onSubmit={(v) => {
           update((l) => renameList(l, v));
           close();
+          onNotify('Liste renommée');
         }}
       />
     );
@@ -145,6 +150,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         onSubmit={(v) => {
           update((l) => addTier(l, v));
           close();
+          onNotify(`Ligne « ${v} » ajoutée`);
         }}
       />
     );
@@ -166,7 +172,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
                   accessibilityState={{ selected, checked: selected }}
                   style={[styles.swatch, { backgroundColor: swatch.color }, selected && styles.swatchSelected]}
                 >
-                  {selected ? <Text style={styles.swatchCheck}>✓</Text> : null}
+                  {selected ? <Icon name="check" size={20} color={Colors.tierInk} /> : null}
                 </Pressable>
               );
             })}
@@ -188,7 +194,11 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
             )
           }
           onDirtyChange={setDirty}
-          onSubmit={(v) => update((l) => renameTier(l, tier.id, v))}
+          onSubmit={(v) => {
+            update((l) => renameTier(l, tier.id, v));
+            close();
+            onNotify('Étiquette enregistrée');
+          }}
         />
         <Button
           label="Supprimer la ligne"
@@ -202,6 +212,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
               message: n > 0 ? `${n > 1 ? 'Ses' : 'Son'} ${n} élément${n > 1 ? 's' : ''} ${n > 1 ? 'retourneront' : 'retournera'} dans les non classés.` : undefined,
               confirmText: 'Supprimer',
               destructive: true,
+              icon: 'delete',
             });
             if (ok) {
               update((l) => removeTier(l, tier.id));
@@ -260,7 +271,11 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
           autoFocus={false}
           validate={(v) => validateItemLabel(v, itemLabels(list), item.label)}
           onDirtyChange={setDirty}
-          onSubmit={(v) => update((l) => renameItem(l, item.id, v))}
+          onSubmit={(v) => {
+            update((l) => renameItem(l, item.id, v));
+            close();
+            onNotify('Nom enregistré');
+          }}
         />
         <Button
           label="Supprimer l’élément"
@@ -271,6 +286,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
               message: 'Il sera retiré de la liste.',
               confirmText: 'Supprimer',
               destructive: true,
+              icon: 'delete',
             });
             if (ok) {
               update((l) => removeItem(l, item.id));
@@ -306,23 +322,23 @@ function MenuBody({
 }) {
   return (
     <View style={styles.menu}>
-      <Button label="Renommer la liste" icon="✎" variant="secondary" onPress={onRename} />
-      <Button label="Ajouter ou modifier des éléments" icon="☰" variant="secondary" onPress={onEditItems} />
+      <Button label="Renommer la liste" icon="edit" variant="secondary" onPress={onRename} />
+      <Button label="Ajouter ou modifier des éléments" icon="list" variant="secondary" onPress={onEditItems} />
       <Button
         label="Ajouter une ligne"
-        icon="＋"
+        icon="add"
         variant="secondary"
         onPress={onAddTier}
         disabled={list.tiers.length >= LIMITS.maxTiers}
       />
       <Button
         label="Tout remettre en non classés"
-        icon="↺"
+        icon="reset"
         variant="secondary"
         onPress={onReset}
         disabled={rankedCount(list) === 0}
       />
-      <Button label="Supprimer la liste" icon="🗑" variant="danger" onPress={onDelete} />
+      <Button label="Supprimer la liste" icon="delete" variant="danger" onPress={onDelete} />
     </View>
   );
 }
@@ -381,7 +397,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   swatchSelected: { borderColor: Colors.ink, borderWidth: 3 },
-  swatchCheck: { fontSize: 18, fontWeight: '900', color: Colors.tierInk },
   targets: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   target: {
     minWidth: 56,

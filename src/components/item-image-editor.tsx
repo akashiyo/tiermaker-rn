@@ -43,6 +43,7 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
       message: `La case affichera le nom « ${label} » à la place.`,
       confirmText: 'Retirer',
       destructive: true,
+      icon: 'delete',
     });
     if (ok) onChange(undefined);
   };
@@ -60,7 +61,7 @@ export function ItemImageEditor({ label, image, onChange }: ItemImageEditorProps
       <View style={styles.actions}>
         <Button
           label={image ? 'Changer l’image' : 'Choisir une image'}
-          icon="🖼"
+          icon="image"
           variant="secondary"
           size="sm"
           onPress={() => void choose()}

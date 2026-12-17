@@ -31,7 +31,7 @@ export const Colors = {
   grid: '#000000',
   /** Background of the item area of a tier row. */
   rowBackground: '#1A1A17',
-  /** Per-row control column (⚙ ▲ ▼). */
+  /** Per-row control column (settings, move up, move down). */
   controls: '#000000',
   controlsInk: '#E6E6E6',
   /** Drop-target highlight. */

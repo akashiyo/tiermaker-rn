@@ -2,14 +2,16 @@ import { Pressable, type PressableProps, StyleSheet, Text, type ViewStyle } from
 
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 
+import { Icon, type IconName } from './icon';
+
 /** `danger` is outlined (secondary destructive action); `destructive` is solid (confirms a deletion). */
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 
 interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   label: string;
   variant?: ButtonVariant;
-  /** Optional leading symbol, e.g. "+". Hidden from screen readers. */
-  icon?: string;
+  /** Optional leading icon. Hidden from screen readers. */
+  icon?: IconName;
   size?: 'md' | 'sm';
   style?: ViewStyle;
 }
@@ -42,14 +44,8 @@ export function Button({
         style,
       ]}
       {...rest}>
-      <Text
-        style={[styles.text, size === 'sm' && styles.smallText, { color: palette.fg }]}
-        numberOfLines={1}>
-        {icon ? (
-          <Text accessibilityElementsHidden importantForAccessibility="no">
-            {icon}{' '}
-          </Text>
-        ) : null}
+      {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 20} color={palette.fg} /> : null}
+      <Text style={[styles.text, size === 'sm' && styles.smallText, { color: palette.fg }]} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -73,6 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
+    gap: Spacing.sm,
   },
   small: {
     minHeight: 36,

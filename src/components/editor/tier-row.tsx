@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Colors, ROW_MIN_HEIGHT, TIER_LABEL_WIDTH } from '@/constants/theme';
 import { colorName } from '@/constants/tiers';
 import type { Tier, TierList } from '@/lib/types';
@@ -19,7 +20,7 @@ interface TierRowProps {
 
 /**
  * One row of the tier table: colored label cell | item tiles | controls
- * column (⚙ settings, ▲ ▼ reorder). Rows are separated by black grid lines.
+ * column (settings, move up, move down). Rows are separated by black grid lines.
  */
 export function TierRow({ tier, list, isFirst, isLast, onEditTier, onMoveUp, onMoveDown }: TierRowProps) {
   const drag = useDrag();
@@ -57,22 +58,22 @@ export function TierRow({ tier, list, isFirst, isLast, onEditTier, onMoveUp, onM
       </View>
 
       <View style={styles.controls}>
-        <ControlButton glyph={'\u2699\uFE0E'} label={`Réglages du rang ${tier.label}`} onPress={onEditTier} big />
-        <ControlButton glyph="▲" label={`Monter le rang ${tier.label}`} onPress={onMoveUp} disabled={isFirst} />
-        <ControlButton glyph="▼" label={`Descendre le rang ${tier.label}`} onPress={onMoveDown} disabled={isLast} />
+        <ControlButton icon="settings" label={`Réglages du rang ${tier.label}`} onPress={onEditTier} big />
+        <ControlButton icon="chevronUp" label={`Monter le rang ${tier.label}`} onPress={onMoveUp} disabled={isFirst} />
+        <ControlButton icon="chevronDown" label={`Descendre le rang ${tier.label}`} onPress={onMoveDown} disabled={isLast} />
       </View>
     </View>
   );
 }
 
 function ControlButton({
-  glyph,
+  icon,
   label,
   onPress,
   disabled,
   big,
 }: {
-  glyph: string;
+  icon: IconName;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -88,9 +89,12 @@ function ControlButton({
       hitSlop={{ left: 6, right: 6 }}
       style={({ pressed }) => [styles.control, pressed && styles.controlPressed]}
     >
-      <Text style={[styles.controlText, big && styles.controlTextBig, disabled && styles.controlDisabled]}>
-        {glyph}
-      </Text>
+      <Icon
+        name={icon}
+        size={big ? 22 : 18}
+        color={Colors.controlsInk}
+        style={disabled ? styles.controlDisabled : undefined}
+      />
     </Pressable>
   );
 }
@@ -130,7 +134,5 @@ const styles = StyleSheet.create({
   },
   control: { flex: 1, minHeight: 26, alignItems: 'center', justifyContent: 'center' },
   controlPressed: { backgroundColor: '#2A2A2A' },
-  controlText: { fontSize: 13, color: Colors.controlsInk },
-  controlTextBig: { fontSize: 22 },
   controlDisabled: { opacity: 0.25 },
 });

@@ -1,14 +1,12 @@
-# Rank It! — Project Guide
+# TierMaker — Project Guide
 
 A guide for people who **use** and **maintain** this app. It is not a programming course.
-
-> "Rank It!" is a temporary name. See [Change the app name](#change-the-app-name).
 
 ---
 
 ## 1. What the app does
 
-Rank It! is an offline tier-list maker for phones. You can:
+TierMaker is an offline tier-list maker for phones. You can:
 
 - Keep a **library of tier lists** on the home screen.
 - **Create a list** from a title and items. Each item is added with a **name** and an optional **image** from your photo library; built-in sample packs and a quick "many names at once" field are also available.
@@ -46,7 +44,7 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 
 - Shows your lists in a **two-column grid**, most recently edited first. Each card's thumbnail is a miniature of the tier table: colored labels, plus one small block per ranked item. Under it are the title, the item and ranked counts, and when the list was last edited.
 - **Tap a card** to open the editor.
-- **Tap ✕** (top-right of the thumbnail) to delete the list. You are asked to confirm, because deletion cannot be undone.
+- **Tap the X icon** (top-right of the thumbnail) to delete the list. You are asked to confirm, because deletion cannot be undone.
 - **New tier list** (the floating button) opens the create screen.
 - **States:**
   - _Loading_: a spinner while saved lists are read.
@@ -56,7 +54,7 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 ### Create screen ("New tier list")
 
 1. Enter a **title** (required, up to 60 characters).
-2. Add **items one by one** in the "New item" card: type a **name** (required, up to 40 characters) and optionally **pick an image** (tap the tile or the image button; a square crop opens). The preview tile shows the picture, or the name when there's no image. Tap **Add item** (or press Enter). Added items appear above as tiles with a ✕ to remove them (at least 1, up to 200 items).
+2. Add **items one by one** in the "New item" card: type a **name** (required, up to 40 characters) and optionally **pick an image** (tap the tile or the image button; a square crop opens). The preview tile shows the picture, or the name when there's no image. Tap **Add item** (or press Enter). Added items appear above as tiles with an X button to remove them (at least 1, up to 200 items).
 3. **Quick add** (collapsed by default): type several names, one per line, to add them without images.
 4. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates.
 5. Duplicates are refused regardless of case, extra spaces, or accents, so "Café" and "cafe " count as the same item. The quick-add hint shows what will be skipped: blanks, duplicates, over-long names, or items over the limit.
@@ -69,25 +67,25 @@ If you leave this screen after typing something, the app asks before discarding 
 The layout, from top to bottom:
 
 - **Top:** the list title as a page heading, and an **Options** button in the navigation bar.
-- **Save indicator:** "Saving…", "✓ Saved on this device", or a red **"Couldn't save … Retry"** banner.
+- **Save indicator:** "Saving…", "Saved on this device" (with a check icon), or a red **"Couldn't save … Retry"** banner.
 - **Tier table:** full-width rows separated by black grid lines. Each row has:
   - a pastel **label cell** with the tier name in black text,
   - the row's items as **square tiles**,
-  - a black **control column** on the right: **⚙** opens row settings, **▲ / ▼** move the row up or down.
-- **＋ Add a row** below the table.
-- **Unranked pool**, fixed at the bottom (about two rows of tiles visible, scrollable), holding the items you haven't placed yet. It also has a **＋ Items** shortcut.
+  - a black **control column** on the right: the **gear** icon opens row settings, the **up / down chevrons** move the row.
+- **Add a row** button below the table.
+- **Unranked pool**, fixed at the bottom (about two rows of tiles visible, scrollable), holding the items you haven't placed yet. It also has a **Items** shortcut.
 
 **Moving items**
 
-- **Drag:** long-press an item for about a quarter of a second until it lifts, then move it. The tier under your finger highlights, and the floating chip shows "→ Tier S" (or "Release to cancel" when it is not over a target). Release to drop. Where you drop _within_ a row sets the item's order.
+- **Drag:** long-press an item for about a quarter of a second until it lifts, then move it. The tier under your finger highlights, and the floating chip shows "Tier S" next to an arrow icon (or "Release to cancel" when it is not over a target). Release to drop. Where you drop _within_ a row sets the item's order.
 - If you drag near the **top or bottom edge** of the tier area, it **auto-scrolls**, so you can reach any tier.
 - **Tap instead of drag:** tap an item to open its sheet. **Move to** lists every tier plus Unranked, with the current one marked. You can rename or delete the item from the same sheet. This is also how screen-reader users move items, so dragging is never required.
 
 **Editing tiers**
 
-Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. From there you can:
+Tap a row's **label cell** or its **gear** icon to open the **Row settings** dialog. From there you can:
 
-- rename it (up to 12 characters; no two tiers can share a name),
+- rename it (up to 12 characters; no two tiers can share a name). Saving the label closes the dialog and shows a short "Label saved" bubble with a check icon (same for renaming an item or the list, and adding a row),
 - pick a label background color from 12 named pastel swatches (the name is read aloud and shown as "Selected: Lime"),
 - delete it. The tier's items go back to Unranked, after a confirmation. A list always keeps at least one tier.
 
@@ -102,7 +100,7 @@ Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. F
 ### Items screen ("Items · ‹list›")
 
 - Add an item with the same **"New item" card** as on the create screen (name + optional image). It goes to Unranked. **Quick add** (collapsed) still accepts many names at once, one per line. Duplicates are checked against items already in the list.
-- Every item is listed with its location (for example "Tier A" or "Unranked"), plus **✎ Rename** and **✕ Delete** (with a confirmation).
+- Every item is listed with its location (for example "Tier A" or "Unranked"), plus **Rename** (pencil icon) and **Delete** (X icon) (with a confirmation).
 - The **thumbnail** at the left of each row shows the item's tile. Tap it to add, change or remove that item's image.
 - If you leave with a name, image or text typed but not added, the app asks before discarding it.
 
@@ -139,7 +137,7 @@ Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. F
 - **Key:** `rankit.tierlists.v1`. It holds one JSON value: `{ "version": 1, "lists": [ ... ] }`.
 - **Backup key:** `rankit.tierlists.corrupt-backup`. It is only written when you choose **Start fresh** after a "damaged data" error. The unreadable data is copied there before the main key is cleared.
 - **Self-repair:** when lists load, each one is checked (`repairTierList`). References to items that don't exist are dropped. Duplicated placements keep the first one. Items that aren't placed anywhere go to Unranked, so nothing is lost.
-- **Images:** stored as files in the app's private documents folder, under `item-images/`. Each picture is shrunk once at import (shorter side ≤ 400 px; JPEG at 80% quality, or PNG to keep transparency), so a picture usually takes tens of KB. Lists store only the file *name*, never a full path.
+- **Images:** stored as files in the app's private documents folder, under `item-images/`. Each picture is shrunk once at import (shorter side ≤ 400 px; JPEG at 80% quality, or PNG to keep transparency), so a picture usually takes tens of KB. Lists store only the file _name_, never a full path.
   - Files that no longer belong to any item are deleted automatically, but only after the change that removed them has been saved. This happens when you remove or replace an image, delete an item, or delete a list.
   - On startup, leftover files are also removed, for example from a discarded "New tier list" form or a crash.
   - The originals in your photo library are never modified.
@@ -174,7 +172,8 @@ TierMaker/
     │   │   ├── tier-row.tsx       # one tier: label box + items (a drop zone)
     │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
     │   │   └── editor-sheet.tsx   # editor dialog: options, row settings, item actions
-    │   ├── ui/                    # generic UI: button, icon-button, text-field, sheet,
+    │   ├── ui/                    # generic UI: button, icon (all app icons, via expo-symbols),
+    │   │                          #   icon-button, text-field, sheet, toast,
     │   │                          #   confirm-host (in-app yes/no dialog behind confirmAsync),
     │   │                          #   prompt-form, text-prompt-sheet, state-view (loading/empty/error)
     │   ├── list-card.tsx          # Home list card
@@ -194,7 +193,7 @@ TierMaker/
     │   ├── storage.ts       # AsyncStorage load/save/backup
     │   ├── item-images.ts   # pick, resize, store, resolve and delete item pictures
     │   ├── ids.ts           # stable id generator
-    │   ├── confirm.ts       # cross-platform confirm dialog
+    │   ├── confirm.ts       # confirmAsync() + store read by ConfirmHost (in-app dialog, all platforms)
     │   └── __tests__/       # unit tests (node:test)
     └── state/
         └── tier-lists-context.tsx  # app state: load, autosave queue, save status
@@ -202,24 +201,24 @@ TierMaker/
 
 ### Which file controls what
 
-| Concern                                                         | File(s)                                                                                               |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Navigation and screen titles**                                | `src/app/_layout.tsx` (Stack + per-route options). Routes are the file paths under `src/app/`.        |
-| **Home screen**                                                 | `src/app/index.tsx`, `src/components/list-card.tsx`                                                   |
-| **Create screen**                                               | `src/app/new.tsx`                                                                                     |
-| **Editor screen**                                               | `src/app/list/[id]/index.tsx` + everything in `src/components/editor/`                                |
-| **Items screen**                                                | `src/app/list/[id]/items.tsx`                                                                         |
-| **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts`                                                                                 |
-| **Validation rules**                                            | `src/lib/validation.ts`, `src/constants/limits.ts`                                                    |
-| **Storage**                                                     | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves)            |
-| **Item images** | `src/lib/item-images.ts` (picker, resize, files), `ChipFace` in `src/components/editor/item-chip.tsx` (display), `src/components/item-image-editor.tsx` |
-| **Drag and drop**                                               | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx`                           |
-| **Styling**                                                     | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file. |
+| Concern                                                         | File(s)                                                                                                                                                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Navigation and screen titles**                                | `src/app/_layout.tsx` (Stack + per-route options). Routes are the file paths under `src/app/`.                                                          |
+| **Home screen**                                                 | `src/app/index.tsx`, `src/components/list-card.tsx`                                                                                                     |
+| **Create screen**                                               | `src/app/new.tsx`                                                                                                                                       |
+| **Editor screen**                                               | `src/app/list/[id]/index.tsx` + everything in `src/components/editor/`                                                                                  |
+| **Items screen**                                                | `src/app/list/[id]/items.tsx`                                                                                                                           |
+| **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts`                                                                                                                                   |
+| **Validation rules**                                            | `src/lib/validation.ts`, `src/constants/limits.ts`                                                                                                      |
+| **Storage**                                                     | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves)                                                              |
+| **Item images**                                                 | `src/lib/item-images.ts` (picker, resize, files), `ChipFace` in `src/components/editor/item-chip.tsx` (display), `src/components/item-image-editor.tsx` |
+| **Drag and drop**                                               | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx`                                                                             |
+| **Styling**                                                     | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file.                                                   |
 
 ### How data flows
 
 ```
-Screen ──update(list => moveItem(list, …))──▶ tier-lists-context
+Screen ──update(list => moveItem(list, …))──> tier-lists-context
                                               │  1. apply pure function from lib/tierlist.ts
                                               │  2. update React state (UI re-renders)
                                               └─ 3. queue write → lib/storage.ts → AsyncStorage
@@ -250,7 +249,7 @@ Edit `DEFAULT_TIERS` in `src/constants/tiers.ts`. For example, add `{ label: 'F'
 
 ### Change sample content
 
-Edit `SAMPLE_PACKS` in `src/constants/samples.ts`. Each pack has an `id` (unique), a `name`, an `emoji`, a `title`, and `items` (plain strings, 40 characters max each).
+Edit `SAMPLE_PACKS` in `src/constants/samples.ts`. Each pack has an `id` (unique), a `name`, a `title`, and `items` (plain strings, 40 characters max each).
 
 ### Change limits
 
@@ -310,15 +309,15 @@ Example: a "Duplicate list" action.
 
 ### Checks that were and weren't run
 
-| Check                                                                                                  | Result                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx tsc --noEmit`                                                                                     | ✅ passes                                                                                                                                                                                                                                                                    |
-| `npx expo lint` (ESLint + React Compiler rules)                                                        | ✅ 0 errors, 0 warnings                                                                                                                                                                                                                                                      |
-| `npm test` (20 unit tests: moves, ordering, tiers, items, images, data repair, validation, duplicates, image-name derivation, limits) | ✅ all pass                                                                                                                                                                                                                                                                  |
-| `npx expo-doctor`                                                                                      | ✅ 20/20 checks                                                                                                                                                                                                                                                              |
-| `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle)           | ✅ all three bundle                                                                                                                                                                                                                                                          |
-| **Running on a physical device or emulator**                                                           | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), the photo picker / crop / resize flow, layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
-| Component/UI tests (Jest + Testing Library)                                                            | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested.                                                                                                                                                                                                |
+| Check                                                                                                          | Result                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tsc --noEmit`                                                                                             | Passes                                                                                                                                                                                                                                                                                                           |
+| `npx expo lint` (ESLint + React Compiler rules)                                                                | Passes: 0 errors, 0 warnings                                                                                                                                                                                                                                                                                     |
+| `npm test` (18 unit tests: moves, ordering, tiers, items, images, data repair, validation, duplicates, limits) | Passes: all pass                                                                                                                                                                                                                                                                                                 |
+| `npx expo-doctor`                                                                                              | Passes: 20/20 checks                                                                                                                                                                                                                                                                                             |
+| `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle)                   | Passes: all three bundle                                                                                                                                                                                                                                                                                         |
+| **Running on a physical device or emulator**                                                                   | **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), the photo picker / crop / resize flow, layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
+| Component/UI tests (Jest + Testing Library)                                                                    | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested.                                                                                                                                                                                                                                    |
 
 ---
 

@@ -71,7 +71,7 @@ export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
         </View>
       </Pressable>
       <IconButton
-        glyph="✕"
+        icon="close"
         variant="overlay"
         size={32}
         accessibilityLabel={`Supprimer ${list.title}`}

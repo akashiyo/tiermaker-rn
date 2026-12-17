@@ -27,7 +27,7 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
         </Text>
         <Button
           label="Éléments"
-          icon="＋"
+          icon="add"
           variant="ghost"
           size="sm"
           accessibilityLabel="Ajouter ou modifier des éléments"
@@ -43,7 +43,7 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
         {ids.length === 0 ? (
           <Text style={styles.empty}>
             {Object.keys(list.items).length === 0
-              ? 'Aucun élément pour l’instant. Touche « ＋ Éléments » pour en ajouter.'
+              ? 'Aucun élément pour l’instant. Touche « Éléments » pour en ajouter.'
               : isHover
                 ? 'Dépose ici pour déclasser'
                 : 'Tout est classé. Glisse des éléments ici pour les déclasser.'}

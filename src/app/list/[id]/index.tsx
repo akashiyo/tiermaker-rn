@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DragProvider, useDrag } from '@/components/editor/drag-context';
 import { DragGhost } from '@/components/editor/drag-ghost';
@@ -11,7 +11,7 @@ import { SaveStatus } from '@/components/save-status';
 import { Button } from '@/components/ui/button';
 import { StateView } from '@/components/ui/state-view';
 import { LIMITS } from '@/constants/limits';
-import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
+import { Colors, MaxContentWidth, Spacing, Type } from '@/constants/theme';
 import { confirmAsync } from '@/lib/confirm';
 import { moveItem, moveTier } from '@/lib/tierlist';
 import type { TierList } from '@/lib/types';
@@ -70,6 +70,7 @@ export default function EditorScreen() {
       destructive: true,
     });
     if (!ok) return;
+    setSheet(null);
     setDeleting(true);
     disablePrevention();
     deleteList(list.id);
@@ -82,15 +83,14 @@ export default function EditorScreen() {
         options={{
           title: '',
           headerRight: () => (
-            <Pressable
-              onPress={() => setSheet({ kind: 'menu' })}
-              accessibilityRole="button"
+            <Button
+              label="Options"
+              icon="⋯"
+              variant="ghost"
+              size="sm"
               accessibilityLabel="Options de la liste"
-              hitSlop={10}
-              style={({ pressed }) => [styles.headerButton, pressed && { opacity: 0.6 }]}
-            >
-              <Text style={styles.headerButtonText}>Options</Text>
-            </Pressable>
+              onPress={() => setSheet({ kind: 'menu' })}
+            />
           ),
         }}
       />
@@ -171,14 +171,14 @@ function EditorBody({
             ))}
           </View>
           {list.tiers.length < LIMITS.maxTiers ? (
-            <Pressable
-              onPress={onAddTier}
-              accessibilityRole="button"
+            <Button
+              label="Ajouter une ligne"
+              icon="＋"
+              variant="secondary"
               accessibilityLabel="Ajouter un rang"
-              style={({ pressed }) => [styles.addTier, pressed && { backgroundColor: Colors.surfaceMuted }]}
-            >
-              <Text style={styles.addTierText}>＋ Ajouter une ligne</Text>
-            </Pressable>
+              onPress={onAddTier}
+              style={styles.addTier}
+            />
           ) : null}
         </ScrollView>
       </View>
@@ -202,18 +202,5 @@ const styles = StyleSheet.create({
   hint: { ...Type.small, color: Colors.inkMuted, textAlign: 'center', marginTop: 2, marginBottom: Spacing.md, paddingHorizontal: Spacing.lg },
   // Edge-to-edge tier table with black grid lines.
   table: { borderLeftWidth: 2, borderRightWidth: 2, borderColor: Colors.grid },
-  addTier: {
-    minHeight: 44,
-    marginTop: Spacing.md,
-    marginHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    backgroundColor: Colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addTierText: { ...Type.label, color: Colors.ink },
-  headerButton: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
-  headerButtonText: { ...Type.label, fontSize: 16, color: Colors.primary },
+  addTier: { marginTop: Spacing.md, marginHorizontal: Spacing.lg },
 });

@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/button';
 
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 import { useTierLists } from '@/state/tier-lists-context';
@@ -16,15 +18,13 @@ export function SaveStatus() {
         <Text style={styles.errorText} numberOfLines={2}>
           ⚠️ Impossible d’enregistrer vos dernières modifications.{saveError ? ` ${saveError}` : ''}
         </Text>
-        <Pressable
-          onPress={retrySave}
-          accessibilityRole="button"
+        <Button
+          label="Réessayer"
+          variant="destructive"
+          size="sm"
           accessibilityLabel="Réessayer l’enregistrement"
-          hitSlop={8}
-          style={({ pressed }) => [styles.retry, pressed && { opacity: 0.7 }]}
-        >
-          <Text style={styles.retryText}>Réessayer</Text>
-        </Pressable>
+          onPress={retrySave}
+        />
       </View>
     );
   }
@@ -47,10 +47,10 @@ const styles = StyleSheet.create({
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.sm,
     padding: Spacing.md,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.danger,
   },
   error: { backgroundColor: Colors.dangerSoft },
   errorText: { ...Type.small, color: Colors.danger, fontWeight: '700', flex: 1 },
-  retry: { backgroundColor: Colors.danger, borderRadius: Radius.pill, paddingHorizontal: Spacing.md, paddingVertical: 6 },
-  retryText: { ...Type.label, color: Colors.onPrimary },
 });

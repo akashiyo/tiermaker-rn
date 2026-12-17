@@ -4,8 +4,6 @@ import { describe, test } from 'node:test';
 
 import {
   describeSkipped,
-  labelFromFileName,
-  makeUniqueLabel,
   normalizeLabel,
   parseItemInput,
   validateItemLabel,
@@ -45,23 +43,5 @@ describe('validation', () => {
     const parsed = parseItemInput('New 1\nNew 2', existing);
     assert.deepEqual(parsed.labels, ['New 1']);
     assert.deepEqual(parsed.overLimit, ['New 2']);
-  });
-});
-
-describe('image labels', () => {
-  test('labelFromFileName strips extension and separators', () => {
-    assert.equal(labelFromFileName('my_cool-photo.PNG', 'Image 1'), 'my cool photo');
-    assert.equal(labelFromFileName(null, 'Image 1'), 'Image 1');
-    assert.equal(labelFromFileName('___.jpg', 'Image 2'), 'Image 2');
-    assert.equal(labelFromFileName('x'.repeat(60) + '.jpg', 'f').length, 40);
-  });
-
-  test('makeUniqueLabel appends a counter on clashes, within the length limit', () => {
-    assert.equal(makeUniqueLabel('Cat', ['Dog']), 'Cat');
-    assert.equal(makeUniqueLabel('cat ', ['Cat', 'Cat (2)']), 'cat (3)');
-    const long = 'y'.repeat(40);
-    const unique = makeUniqueLabel(long, [long]);
-    assert.equal(unique.length <= 40, true);
-    assert.ok(unique.endsWith(' (2)'));
   });
 });

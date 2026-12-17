@@ -2,7 +2,8 @@ import { Pressable, type PressableProps, StyleSheet, Text, type ViewStyle } from
 
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+/** `danger` is outlined (secondary destructive action); `destructive` is solid (confirms a deletion). */
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'destructive';
 
 interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   label: string;
@@ -60,6 +61,7 @@ const VARIANTS: Record<ButtonVariant, { bg: string; pressed: string; fg: string;
   secondary: { bg: Colors.surfaceMuted, pressed: Colors.primarySoft, fg: Colors.ink, border: Colors.border },
   ghost: { bg: 'transparent', pressed: Colors.primarySoft, fg: Colors.primary, border: 'transparent' },
   danger: { bg: 'transparent', pressed: Colors.dangerSoft, fg: Colors.danger, border: Colors.danger },
+  destructive: { bg: Colors.danger, pressed: Colors.dangerPressed, fg: Colors.onPrimary, border: Colors.danger },
 };
 
 const styles = StyleSheet.create({

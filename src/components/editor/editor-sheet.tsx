@@ -105,10 +105,8 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
             close();
           }
         }}
-        onDelete={() => {
-          close();
-          onDeleteList();
-        }}
+        // Ask while the dialog is still open; the screen closes it once confirmed.
+        onDelete={onDeleteList}
       />
     );
   } else if (state?.kind === 'renameList') {
@@ -376,7 +374,7 @@ const styles = StyleSheet.create({
   swatch: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: Radius.pill,
     borderWidth: 2,
     borderColor: 'transparent',
     alignItems: 'center',

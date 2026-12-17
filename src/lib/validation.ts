@@ -113,29 +113,3 @@ export function describeSkipped(parsed: ParsedItems): string | null {
   }
   return parts.length ? `Seront ignorés : ${parts.join(', ')}.` : null;
 }
-
-/**
- * Suggests an item name from an image file name:
- * "my_cool-photo.final.PNG" -> "my cool photo.final". Falls back to `fallback`.
- */
-export function labelFromFileName(fileName: string | null | undefined, fallback: string): string {
-  if (!fileName) return fallback;
-  const base = fileName.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_-]+/g, ' ');
-  const clean = normalizeLabel(base).slice(0, LIMITS.itemMax).trim();
-  return clean || fallback;
-}
-
-/**
- * Returns `raw` (normalized) or, if it clashes with `existingLabels`, the
- * first free "Name (2)", "Name (3)", … that still fits the length limit.
- */
-export function makeUniqueLabel(raw: string, existingLabels: readonly string[]): string {
-  const base = normalizeLabel(raw).slice(0, LIMITS.itemMax).trim() || 'Élément';
-  const taken = new Set(existingLabels.map(labelKey));
-  if (!taken.has(labelKey(base))) return base;
-  for (let n = 2; ; n++) {
-    const suffix = ` (${n})`;
-    const candidate = `${base.slice(0, LIMITS.itemMax - suffix.length).trim()}${suffix}`;
-    if (!taken.has(labelKey(candidate))) return candidate;
-  }
-}

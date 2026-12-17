@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { IconButton } from '@/components/ui/icon-button';
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 import { itemCount, rankedCount } from '@/lib/tierlist';
 import type { TierList } from '@/lib/types';
@@ -69,17 +70,14 @@ export function ListCard({ list, onOpen, onDelete }: ListCardProps) {
           </Text>
         </View>
       </Pressable>
-      <Pressable
-        onPress={onDelete}
-        accessibilityRole="button"
+      <IconButton
+        glyph="✕"
+        variant="overlay"
+        size={32}
         accessibilityLabel={`Supprimer ${list.title}`}
-        hitSlop={8}
-        style={({ pressed }) => [styles.delete, pressed && { backgroundColor: Colors.danger }]}
-      >
-        <Text style={styles.deleteText} importantForAccessibility="no">
-          ✕
-        </Text>
-      </Pressable>
+        onPress={onDelete}
+        style={styles.delete}
+      />
     </View>
   );
 }
@@ -88,7 +86,9 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: Colors.surface,
-    borderRadius: Radius.md,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
     overflow: 'hidden',
   },
   main: { flex: 1 },
@@ -113,16 +113,5 @@ const styles = StyleSheet.create({
   text: { padding: Spacing.sm, gap: 2 },
   title: { ...Type.label, fontSize: 15, color: Colors.ink },
   meta: { fontSize: 12, color: Colors.inkMuted },
-  delete: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0,0,0,0.65)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  deleteText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
+  delete: { position: 'absolute', top: 6, right: 6 },
 });

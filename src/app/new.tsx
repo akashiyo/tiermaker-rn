@@ -4,17 +4,19 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChipFace } from '@/components/editor/item-chip';
+import { ItemComposer } from '@/components/item-composer';
 import { Button } from '@/components/ui/button';
+import { ConfirmHost } from '@/components/ui/confirm-host';
+import { IconButton } from '@/components/ui/icon-button';
 import { TextField } from '@/components/ui/text-field';
 import { LIMITS } from '@/constants/limits';
 import { SAMPLE_PACKS, type SamplePack } from '@/constants/samples';
 import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { DEFAULT_TIERS } from '@/constants/tiers';
 import { confirmAsync } from '@/lib/confirm';
-import { deleteItemImages, imagesSupported, pickManyItemImages } from '@/lib/item-images';
-import { errorText } from '@/lib/storage';
+import { deleteItemImages } from '@/lib/item-images';
 import type { NewItem } from '@/lib/types';
-import { describeSkipped, makeUniqueLabel, parseItemInput, validateTitle } from '@/lib/validation';
+import { describeSkipped, parseItemInput, validateTitle } from '@/lib/validation';
 import { useTierLists } from '@/state/tier-lists-context';
 
 export default function NewListScreen() {
@@ -23,23 +25,22 @@ export default function NewListScreen() {
   const { createList, status } = useTierLists();
 
   const [title, setTitle] = useState('');
-  const [itemsText, setItemsText] = useState('');
+  /** Items added so far, each a name with an optional picture (already copied into app storage). */
+  const [items, setItems] = useState<NewItem[]>([]);
+  const [composerDirty, setComposerDirty] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [done, setDone] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
-  /** Image items picked so far (files are already copied into app storage). */
-  const [imageItems, setImageItems] = useState<NewItem[]>([]);
-  const [importing, setImporting] = useState(false);
-  const [imageError, setImageError] = useState<string | null>(null);
 
-  const imageLabels = imageItems.map((i) => i.label);
-  // Text lines that repeat an image's name are skipped like any duplicate.
-  const parsed = parseItemInput(itemsText, imageLabels);
+  const labels = items.map((i) => i.label);
   const titleError = validateTitle(title);
-  const totalItems = parsed.labels.length + imageItems.length;
-  const itemsError = totalItems === 0 ? 'Ajoute au moins un élément : saisis des noms (un par ligne) ou ajoute des images.' : null;
-  const skipped = describeSkipped(parsed);
-  const dirty = !done && (title.trim() !== '' || itemsText.trim() !== '' || imageItems.length > 0);
+  const itemsError = items.length === 0 ? 'Ajoute au moins un élément.' : null;
+  const atLimit = items.length >= LIMITS.maxItems;
+  const bulk = parseItemInput(bulkText, labels);
+  const bulkSkipped = describeSkipped(bulk);
+  const dirty = !done && (title.trim() !== '' || items.length > 0 || composerDirty || bulkText.trim() !== '');
 
   // Never silently drop what the user typed when they swipe/back out.
   const disablePrevention = usePreventRemove(dirty, ({ repeat }) => {
@@ -51,47 +52,42 @@ export default function NewListScreen() {
       destructive: true,
     }).then((discard) => {
       if (!discard) return;
-      deleteItemImages(imageItems.map((i) => i.image).filter((n): n is string => !!n));
+      deleteItemImages(items.map((i) => i.image).filter((n): n is string => !!n));
       repeat();
     });
   });
 
-  const addImages = async () => {
-    setImageError(null);
-    setImporting(true);
-    try {
-      const room = LIMITS.maxItems - totalItems;
-      const imported = await pickManyItemImages(room, imageItems.length + 1);
-      const taken = [...parsed.labels, ...imageLabels];
-      const added = imported.map(({ image, suggestedLabel }) => {
-        const label = makeUniqueLabel(suggestedLabel, taken);
-        taken.push(label);
-        return { label, image };
-      });
-      setImageItems((prev) => [...prev, ...added]);
-    } catch (e) {
-      setImageError(`Impossible d’ajouter les images. ${errorText(e)}`);
-    } finally {
-      setImporting(false);
-    }
+  const addItem = (item: NewItem) => {
+    setItems((prev) => [...prev, item]);
+    setCreateError(null);
   };
 
-  const removeImageItem = (image: string | undefined) => {
-    setImageItems((prev) => prev.filter((i) => i.image !== image));
-    if (image) deleteItemImages([image]);
+  const removeItem = (label: string) => {
+    const item = items.find((i) => i.label === label);
+    setItems((prev) => prev.filter((i) => i.label !== label));
+    if (item?.image) deleteItemImages([item.image]);
+  };
+
+  const addBulk = () => {
+    if (bulk.labels.length === 0) return;
+    setItems((prev) => [...prev, ...bulk.labels.map((label) => ({ label }))]);
+    setBulkText('');
   };
 
   const applySample = (pack: SamplePack) => {
     if (!title.trim()) setTitle(pack.title);
-    const existing = parseItemInput(itemsText).labels;
-    const merged = parseItemInput(pack.items.join('\n'), existing).labels;
-    setItemsText([...existing, ...merged].join('\n'));
+    const parsed = parseItemInput(pack.items.join('\n'), labels);
+    setItems((prev) => [...prev, ...parsed.labels.map((label) => ({ label }))]);
   };
 
   const create = () => {
     setSubmitted(true);
     if (titleError || itemsError) return;
-    const list = createList({ title, itemLabels: [...imageItems, ...parsed.labels] });
+    if (composerDirty) {
+      setCreateError('Un élément est en cours de saisie : ajoute-le ou efface son nom avant de créer la liste.');
+      return;
+    }
+    const list = createList({ title, itemLabels: items });
     if (!list) {
       setCreateError('Vos listes enregistrées n’ont pas pu être chargées, rien ne peut être enregistré pour le moment. Revenez en arrière et réessayez.');
       return;
@@ -119,60 +115,63 @@ export default function NewListScreen() {
           error={submitted ? titleError : null}
         />
 
-        <TextField
-          label="Noms des éléments — un par ligne"
-          placeholder={'Crêpes\nGaufres\nCroissant'}
-          value={itemsText}
-          onChangeText={setItemsText}
-          multiline
-          autoCapitalize="sentences"
-          error={submitted ? itemsError : null}
-          hint={
-            parsed.labels.length > 0
-              ? `${parsed.labels.length} élément${parsed.labels.length > 1 ? 's' : ''} prêt${parsed.labels.length > 1 ? 's' : ''}.${skipped ? ` ${skipped}` : ''}`
-              : `Jusqu’à ${LIMITS.maxItems} éléments, ${LIMITS.itemMax} caractères chacun.`
-          }
-        />
-
-        {imagesSupported ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Images</Text>
-            <Text style={styles.hint}>
-              Chaque photo devient un élément, nommé d’après son fichier. Elle s’affiche en image dans sa case ; le nom
-              sert de secours et peut être modifié plus tard.
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle} accessibilityRole="header">
+            Éléments · {items.length}
+          </Text>
+          {items.length > 0 ? (
+            <View style={styles.itemGrid}>
+              {items.map((it) => (
+                <View key={it.label}>
+                  <ChipFace label={it.label} image={it.image} size={64} />
+                  <IconButton
+                    glyph="✕"
+                    variant="dangerSolid"
+                    size={24}
+                    accessibilityLabel={`Retirer ${it.label}`}
+                    onPress={() => removeItem(it.label)}
+                    style={styles.itemRemove}
+                  />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={[styles.hint, submitted && itemsError ? styles.error : null]}>
+              {submitted && itemsError ? itemsError : 'Aucun élément pour l’instant. Ajoute-les un par un ci-dessous.'}
             </Text>
-            {imageItems.length > 0 ? (
-              <View style={styles.imageGrid}>
-                {imageItems.map((it) => (
-                  <View key={it.image ?? it.label}>
-                    <ChipFace label={it.label} image={it.image} size={64} />
-                    <Pressable
-                      onPress={() => removeImageItem(it.image)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Retirer l’image ${it.label}`}
-                      hitSlop={8}
-                      style={styles.imageRemove}
-                    >
-                      <Text style={styles.imageRemoveText}>✕</Text>
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            <Button
-              label={importing ? 'Ajout des images…' : imageItems.length ? 'Ajouter d’autres images' : 'Ajouter des images depuis la galerie'}
-              icon="🖼"
-              variant="secondary"
-              onPress={() => void addImages()}
-              disabled={importing || totalItems >= LIMITS.maxItems}
-            />
-            {imageError ? (
-              <Text style={styles.error} accessibilityRole="alert">
-                {imageError}
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
+          )}
+        </View>
+
+        <ItemComposer existingLabels={labels} onAdd={addItem} atLimit={atLimit} onDirtyChange={setComposerDirty} />
+
+        <View style={styles.section}>
+          <Button
+            label={bulkOpen ? 'Masquer l’ajout rapide' : 'Ajout rapide : plusieurs noms d’un coup'}
+            icon={bulkOpen ? '▴' : '▾'}
+            variant="ghost"
+            size="sm"
+            onPress={() => setBulkOpen((o) => !o)}
+          />
+          {bulkOpen ? (
+            <>
+              <TextField
+                label="Noms — un par ligne (sans image)"
+                placeholder={'Crêpes\nGaufres\nCroissant'}
+                value={bulkText}
+                onChangeText={setBulkText}
+                multiline
+                autoCapitalize="sentences"
+                editable={!atLimit}
+                hint={
+                  bulk.labels.length > 0
+                    ? `${bulk.labels.length} élément${bulk.labels.length > 1 ? 's' : ''} prêt${bulk.labels.length > 1 ? 's' : ''}.${bulkSkipped ? ` ${bulkSkipped}` : ''}`
+                    : (bulkSkipped ?? 'Tu pourras ajouter une image à chacun plus tard.')
+                }
+              />
+              <Button label="Ajouter ces noms" variant="secondary" onPress={addBulk} disabled={bulk.labels.length === 0} />
+            </>
+          ) : null}
+        </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Besoin d’idées ? Ajoute un pack d’exemples</Text>
@@ -214,6 +213,8 @@ export default function NewListScreen() {
           disabled={status !== 'ready' || (submitted && (!!titleError || !!itemsError))}
         />
       </ScrollView>
+      {/* This screen is presented modally: its confirmations must render inside it. */}
+      <ConfirmHost />
     </KeyboardAvoidingView>
   );
 }
@@ -241,22 +242,11 @@ const styles = StyleSheet.create({
   packPressed: { opacity: 0.7 },
   packText: { ...Type.label, color: Colors.primary },
   tiersPreview: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  tierBadge: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  tierBadge: { width: 30, height: 30, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   tierBadgeText: { fontWeight: '900', color: Colors.tierInk },
   tiersNote: { ...Type.small, color: Colors.inkMuted, marginLeft: Spacing.xs, flexShrink: 1 },
   error: { ...Type.small, color: Colors.danger, fontWeight: '700' },
   hint: { ...Type.small, color: Colors.inkMuted },
-  imageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  imageRemove: {
-    position: 'absolute',
-    top: -6,
-    right: -6,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: Colors.danger,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  imageRemoveText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  itemGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  itemRemove: { position: 'absolute', top: -6, right: -6 },
 });

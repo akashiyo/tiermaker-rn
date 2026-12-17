@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/ui/button';
 import { Colors, Spacing, TILE_SIZE, Type } from '@/constants/theme';
 import { type TierList, UNRANKED } from '@/lib/types';
 
@@ -24,15 +25,14 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
         <Text style={styles.title} accessibilityRole="header">
           Non classés · {ids.length}
         </Text>
-        <Text
-          style={styles.add}
-          onPress={onAddItems}
-          accessibilityRole="button"
+        <Button
+          label="Éléments"
+          icon="＋"
+          variant="ghost"
+          size="sm"
           accessibilityLabel="Ajouter ou modifier des éléments"
-          suppressHighlighting
-        >
-          ＋ Éléments
-        </Text>
+          onPress={onAddItems}
+        />
       </View>
       <ScrollView
         style={styles.scroll}
@@ -71,7 +71,6 @@ const styles = StyleSheet.create({
   trayHover: { backgroundColor: Colors.surface, borderColor: Colors.dropHighlight },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },
   title: { ...Type.small, color: Colors.inkMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
-  add: { ...Type.label, color: Colors.primary, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm },
   // Two rows of tiles visible; scroll for more.
   scroll: { maxHeight: TILE_SIZE * 2 + 6 },
   items: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, minHeight: TILE_SIZE },

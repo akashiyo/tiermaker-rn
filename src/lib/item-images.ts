@@ -17,7 +17,6 @@ import { Platform } from 'react-native';
 
 import { createId } from './ids';
 import { IMAGE_NAME_PATTERN } from './tierlist';
-import { labelFromFileName } from './validation';
 
 export const imagesSupported = Platform.OS === 'ios' || Platform.OS === 'android';
 
@@ -80,34 +79,6 @@ export async function pickItemImage(): Promise<string | null> {
   });
   if (result.canceled || !result.assets[0]) return null;
   return importAsset(result.assets[0]);
-}
-
-export interface ImportedImage {
-  /** Stored file name. */
-  image: string;
-  /** Name suggested from the original file name (may need de-duplicating). */
-  suggestedLabel: string;
-}
-
-/**
- * Lets the user pick several images at once (no crop; tiles center-crop).
- * `startIndex` numbers fallback names: "Image 1", "Image 2", …
- */
-export async function pickManyItemImages(limit: number, startIndex = 1): Promise<ImportedImage[]> {
-  if (limit <= 0) return [];
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ['images'],
-    allowsMultipleSelection: true,
-    selectionLimit: limit,
-    quality: 1,
-  });
-  if (result.canceled) return [];
-  const imported: ImportedImage[] = [];
-  for (const [i, asset] of result.assets.slice(0, limit).entries()) {
-    const image = await importAsset(asset);
-    imported.push({ image, suggestedLabel: labelFromFileName(asset.fileName, `Image ${startIndex + i}`) });
-  }
-  return imported;
 }
 
 /** Deletes stored image files by name. Missing files are ignored. */

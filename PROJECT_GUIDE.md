@@ -11,7 +11,7 @@ A guide for people who **use** and **maintain** this app. It is not a programmin
 Rank It! is an offline tier-list maker for phones. You can:
 
 - Keep a **library of tier lists** on the home screen.
-- **Create a list** from a title and items: typed names, built-in sample packs, and/or **images from your photo library**.
+- **Create a list** from a title and items. Each item is added with a **name** and an optional **image** from your photo library; built-in sample packs and a quick "many names at once" field are also available.
 - **Use images as items:** an item can show a picture that fills its square tile. Every item still has a name, which is used for screen readers and shown in the tile when there's no image.
 - **Rank items by dragging them** into tiers (S, A, B, C, D by default) or back to **Unranked**.
 - **Customize tiers**: add, rename, recolor, reorder, and delete them.
@@ -56,10 +56,11 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 ### Create screen ("New tier list")
 
 1. Enter a **title** (required, up to 60 characters).
-2. Enter **items, one per line** (at least 1, up to 200 items, each up to 40 characters).
-3. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates.
-4. A live hint shows how many items are ready and what will be skipped: blanks, duplicates, over-long names, or items over the limit. Duplicates are detected regardless of case, extra spaces, or accents, so "Café" and "cafe " count as the same item.
-5. Tap **Create tier list**. You go straight to the editor, and every item starts in **Unranked**.
+2. Add **items one by one** in the "New item" card: type a **name** (required, up to 40 characters) and optionally **pick an image** (tap the tile or the image button; a square crop opens). The preview tile shows the picture, or the name when there's no image. Tap **Add item** (or press Enter). Added items appear above as tiles with a ✕ to remove them (at least 1, up to 200 items).
+3. **Quick add** (collapsed by default): type several names, one per line, to add them without images.
+4. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates.
+5. Duplicates are refused regardless of case, extra spaces, or accents, so "Café" and "cafe " count as the same item. The quick-add hint shows what will be skipped: blanks, duplicates, over-long names, or items over the limit.
+6. Tap **Create tier list** (if a name is still typed in the "New item" card, the app asks you to add or clear it first). You go straight to the editor, and every item starts in **Unranked**.
 
 If you leave this screen after typing something, the app asks before discarding it.
 
@@ -100,20 +101,18 @@ Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. F
 
 ### Items screen ("Items · ‹list›")
 
-- Add many items at once, one per line. The same rules apply as on the create screen, and duplicates are also checked against items already in the list.
+- Add an item with the same **"New item" card** as on the create screen (name + optional image). It goes to Unranked. **Quick add** (collapsed) still accepts many names at once, one per line. Duplicates are checked against items already in the list.
 - Every item is listed with its location (for example "Tier A" or "Unranked"), plus **✎ Rename** and **✕ Delete** (with a confirmation).
-- **Add images from photos** picks several pictures at once. Each becomes a new Unranked item named after its file (for example `golden_retriever.jpg` becomes "golden retriever"; names that clash get "(2)", "(3)", …). Tap ✎ to rename.
 - The **thumbnail** at the left of each row shows the item's tile. Tap it to add, change or remove that item's image.
-- If you leave with text typed but not added, the app asks before discarding it.
+- If you leave with a name, image or text typed but not added, the app asks before discarding it.
 
 ### Images
 
 - **Where to add them:**
-  - On the Create screen ("Add images from photos").
-  - On the Items screen (in bulk, or per item via its thumbnail).
+  - When adding an item (Create screen or Items screen), in the "New item" card.
+  - On the Items screen, per item via its thumbnail.
   - In the editor: tap an item, then **Image → Choose / Change image**.
-- **Single image:** the system crop tool opens with a square frame, so you choose exactly what shows in the tile.
-- **Bulk import:** there is no crop step; the picture is center-cropped to fill the square.
+- **Crop:** the system crop tool opens with a square frame, so you choose exactly what shows in the tile. Images are always picked one at a time, next to the item's name (no bulk import, so no names guessed from file names).
 - **Fit:** pictures always fill the square (like a thumbnail) and are resized automatically. When you drag an item, the floating tile shows the picture too.
 - **Names are kept:** removing an image (**Remove image**) makes the tile show the name again. If an image file is ever missing or unreadable, the tile automatically falls back to the name.
 - **Permissions:** picking from the library doesn't need a permission prompt on current iOS and Android. Only the photo library is used; camera and microphone permissions are disabled in `app.json`.
@@ -175,9 +174,11 @@ TierMaker/
     │   │   ├── tier-row.tsx       # one tier: label box + items (a drop zone)
     │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
     │   │   └── editor-sheet.tsx   # editor dialog: options, row settings, item actions
-    │   ├── ui/                    # generic UI: button, text-field, sheet, prompt-form,
-    │   │                          #   text-prompt-sheet, state-view (loading/empty/error)
+    │   ├── ui/                    # generic UI: button, icon-button, text-field, sheet,
+    │   │                          #   confirm-host (in-app yes/no dialog behind confirmAsync),
+    │   │                          #   prompt-form, text-prompt-sheet, state-view (loading/empty/error)
     │   ├── list-card.tsx          # Home list card
+    │   ├── item-composer.tsx      # "New item" card: name + optional image
     │   ├── item-image-editor.tsx  # preview + Choose/Change/Remove image for one item
     │   └── save-status.tsx        # autosave indicator / failure banner
     ├── constants/

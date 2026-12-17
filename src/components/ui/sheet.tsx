@@ -12,6 +12,9 @@ import {
 
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 
+import { ConfirmHost } from './confirm-host';
+import { IconButton } from './icon-button';
+
 interface SheetProps {
   visible: boolean;
   title: string;
@@ -42,15 +45,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
             <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
               {title}
             </Text>
-            <Pressable
-              onPress={onRequestClose}
-              accessibilityRole="button"
-              accessibilityLabel="Fermer"
-              hitSlop={10}
-              style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}
-            >
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
+            <IconButton glyph="✕" accessibilityLabel="Fermer" onPress={onRequestClose} size={40} />
           </View>
           <ScrollView
             style={styles.body}
@@ -62,6 +57,8 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
           {footer ? <View style={styles.footer}>{footer}</View> : null}
         </View>
       </KeyboardAvoidingView>
+      {/* Confirmations asked from inside this dialog appear above it. */}
+      <ConfirmHost />
     </Modal>
   );
 }
@@ -90,8 +87,6 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   title: { ...Type.heading, color: Colors.ink, flex: 1 },
-  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  closeText: { fontSize: 18, fontWeight: '700', color: Colors.inkMuted },
   body: { flexGrow: 0 },
   bodyContent: { padding: Spacing.lg, gap: Spacing.lg },
   footer: {

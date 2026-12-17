@@ -21,6 +21,7 @@ export const Colors = {
   onPrimary: '#17141F',
   primarySoft: 'rgba(167, 139, 250, 0.16)',
   danger: '#FF6B6B',
+  dangerPressed: '#E85C5C',
   dangerSoft: 'rgba(255, 107, 107, 0.16)',
   success: '#7BD88F',
   warning: '#FFC46B',
@@ -51,11 +52,15 @@ export const Spacing = {
   xxl: 32,
 } as const;
 
-/** Small, square-ish corners for surfaces; fully rounded buttons. */
+/**
+ * Corner radii, used consistently: `sm` badges, `md` inputs and small tiles,
+ * `lg` cards and dialogs, `pill` every button. (Item tiles and the tier table
+ * stay square on purpose: that's the "tier table" look.)
+ */
 export const Radius = {
-  sm: 2,
-  md: 4,
-  lg: 6,
+  sm: 6,
+  md: 10,
+  lg: 16,
   pill: 999,
 } as const;
 

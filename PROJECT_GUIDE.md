@@ -1,0 +1,326 @@
+# Rank It! — Project Guide
+
+A guide for people who **use** and **maintain** this app. It is not a programming course.
+
+> "Rank It!" is a temporary name. See [Change the app name](#change-the-app-name).
+
+---
+
+## 1. What the app does
+
+Rank It! is an offline tier-list maker for phones. You can:
+
+- Keep a **library of tier lists** on the home screen.
+- **Create a list** from a title and text items (typed, or from built-in sample packs).
+- **Rank items by dragging them** into tiers (S, A, B, C, D by default) or back to **Unranked**.
+- **Customize tiers**: add, rename, recolor, reorder, and delete them.
+- **Edit the list**: rename it, add, rename, or delete items, or reset all rankings.
+- **Delete a list**, after a confirmation.
+
+Everything is saved **automatically on the device**. There is no account, server, database, image API, or network access.
+
+---
+
+## 2. Install and run
+
+### Requirements
+
+- **Node.js 22.13 or newer.** Expo SDK 58 requires at least 22.13. The project was checked with Node 26.
+- A phone with **Expo Go** for SDK 58 (from the App Store or Play Store), *or* an Android emulator or iOS simulator.
+
+The app uses only modules that ship with Expo Go (AsyncStorage, Gesture Handler, Reanimated). **No development build is needed.**
+
+### Commands
+
+Run these from the project folder:
+
+```bash
+npm install          # install dependencies (uses package-lock.json)
+npx expo start       # start the dev server, then scan the QR code with Expo Go
+```
+
+Useful shortcuts in the dev server: `a` opens Android, `i` opens the iOS simulator, `w` opens web, and `r` reloads.
+
+Other scripts:
+
+| Command | What it does |
+|---|---|
+| `npm run android` / `npm run ios` / `npm run web` | Start the dev server and open that platform |
+| `npm test` | Run the unit tests for tier-list logic and validation (Node's built-in test runner, no extra tools) |
+| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
+| `npm run lint` | ESLint via `expo lint` (includes the React Compiler rules) |
+| `npx expo-doctor` | Check dependency and config health |
+
+To add a package, always use `npx expo install <package>`. It picks a version that is compatible with SDK 58.
+
+### Building a real app (optional)
+
+Use EAS: `npx eas-cli@latest build --platform android` (or `ios`). Native `ios/` and `android/` folders are **generated**, so don't create them by hand. Configure native settings in `app.json`.
+
+---
+
+## 3. Using the app
+
+### Home screen ("Rank It!")
+
+- Shows your lists, most recently edited first. Each card shows the tier labels, the item count, how many items are ranked, a progress bar, and when the list was last edited.
+- **Tap a card** to open the editor.
+- **Tap 🗑** on a card to delete the list. You are asked to confirm, because deletion cannot be undone.
+- **New tier list** (the floating button) opens the create screen.
+- **States:**
+  - *Loading*: a spinner while saved lists are read.
+  - *Empty*: a friendly message with a "Create a tier list" button.
+  - *Error*: "Couldn't load your lists", with **Try again**. If the stored data is damaged, there is also **Start fresh (keeps a backup)**. See [Storage](#4-where-your-data-is-stored).
+
+### Create screen ("New tier list")
+
+1. Enter a **title** (required, up to 60 characters).
+2. Enter **items, one per line** (at least 1, up to 200 items, each up to 40 characters).
+3. Or tap a **sample pack** (Fruits, Breakfast, Pizza toppings, …). It fills an empty title and **adds** its items without creating duplicates.
+4. A live hint shows how many items are ready and what will be skipped: blanks, duplicates, over-long names, or items over the limit. Duplicates are detected regardless of case, extra spaces, or accents, so "Café" and "cafe " count as the same item.
+5. Tap **Create tier list**. You go straight to the editor, and every item starts in **Unranked**.
+
+If you leave this screen after typing something, the app asks before discarding it.
+
+### Editor screen
+
+The layout, from top to bottom:
+
+- **Header:** the list title, plus an **Options** button.
+- **Save indicator:** "Saving…", "✓ Saved on this device", or a red **"Couldn't save … Retry"** banner.
+- **Tier rows:** each row shows a colored label box with the tier name *in text* and an ✎ mark, followed by the items in that tier.
+- **＋ Add tier** below the tiers.
+- **Unranked tray**, fixed at the bottom, holding the items you haven't placed yet. It also has a **＋ Items** shortcut.
+
+**Moving items**
+
+- **Drag:** long-press an item for about a quarter of a second until it lifts, then move it. The tier under your finger highlights, and the floating chip shows "→ Tier S" (or "Release to cancel" when it is not over a target). Release to drop. Where you drop *within* a row sets the item's order.
+- If you drag near the **top or bottom edge** of the tier area, it **auto-scrolls**, so you can reach any tier.
+- **Tap instead of drag:** tap an item to open its sheet. **Move to** lists every tier plus Unranked, with the current one marked. You can rename or delete the item from the same sheet. This is also how screen-reader users move items, so dragging is never required.
+
+**Editing tiers**
+
+Tap a tier's label box to:
+- rename it (up to 12 characters; no two tiers can share a name),
+- pick a color from 10 named swatches (the name is read aloud and shown as "Selected: Mint"),
+- move it up or down,
+- delete it. The tier's items go back to Unranked, after a confirmation. A list always keeps at least one tier.
+
+**Options menu**
+
+- *Rename list*
+- *Add or edit items*: opens the Items screen
+- *Add a tier*: up to 12 tiers
+- *Reset all to Unranked*: asks for confirmation; your tiers are kept
+- *Delete list*: asks for confirmation
+
+### Items screen ("Items · ‹list›")
+
+- Add many items at once, one per line. The same rules apply as on the create screen, and duplicates are also checked against items already in the list.
+- Every item is listed with its location (for example "Tier A" or "Unranked"), plus **✎ Rename** and **✕ Delete** (with a confirmation).
+- If you leave with text typed but not added, the app asks before discarding it.
+
+### How your edits are protected
+
+- **Every change autosaves immediately.** There is no Save button to forget.
+- If writing to storage **fails**, you see a red banner with **Retry**. Your changes stay in memory, and leaving the editor asks for confirmation.
+- Text you typed in a sheet or form is **never silently dropped**. Closing by tapping the backdrop or pressing Android Back asks before discarding it. An explicit **Cancel** button discards without asking.
+- If saved data can't be read, the app **refuses to write** until it is resolved. This prevents an empty library from overwriting your real data.
+
+### Accessibility
+
+- Tiers are always identified by their **text label**, never by color alone. Colors also have spoken names.
+- Every control has an accessible label. Items announce their location (for example "Mango, in tier S") and offer an "activate" action that opens the Move sheet.
+- Touch targets are at least 44 × 44 pt wherever possible. Text is dark on light colors throughout.
+
+---
+
+## 4. Where your data is stored
+
+- **Mechanism:** [AsyncStorage](https://react-native-async-storage.github.io/) (`@react-native-async-storage/async-storage`). This is on-device key/value storage: a SQLite/Room database on Android, files in the app sandbox on iOS, and `localStorage` on web.
+- **Key:** `rankit.tierlists.v1`. It holds one JSON value: `{ "version": 1, "lists": [ ... ] }`.
+- **Backup key:** `rankit.tierlists.corrupt-backup`. It is only written when you choose **Start fresh** after a "damaged data" error. The unreadable data is copied there before the main key is cleared.
+- **Self-repair:** when lists load, each one is checked (`repairTierList`). References to items that don't exist are dropped. Duplicated placements keep the first one. Items that aren't placed anywhere go to Unranked, so nothing is lost.
+- **Uninstalling the app deletes all lists.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) *may* include app data, depending on the user's device settings. The app does not rely on that.
+- **Expo Go note:** while developing in Expo Go, data belongs to Expo Go's sandbox for this project. A standalone build starts with empty storage.
+
+---
+
+## 5. Project structure
+
+```
+TierMaker/
+├── app.json                 # Expo config: app name, icons, splash, plugins
+├── package.json             # dependencies and npm scripts
+├── tsconfig.json            # TypeScript (strict, "@/..." → src/)
+├── eslint.config.js         # ESLint flat config (eslint-config-expo)
+├── assets/images/           # app icon, splash icon, favicon (template art)
+├── PROJECT_GUIDE.md         # this file
+└── src/
+    ├── app/                 # ROUTES (Expo Router): every file is a screen
+    │   ├── _layout.tsx      # root: gesture root, data provider, Stack navigator
+    │   ├── index.tsx        # Home: list library
+    │   ├── new.tsx          # Create list (modal)
+    │   └── list/[id]/
+    │       ├── index.tsx    # Tier editor
+    │       └── items.tsx    # Add / rename / delete items
+    ├── components/
+    │   ├── editor/
+    │   │   ├── drag-context.tsx   # drag-and-drop engine (hit-testing, auto-scroll, drop index)
+    │   │   ├── item-chip.tsx      # draggable item (long-press pan + tap gestures)
+    │   │   ├── drag-ghost.tsx     # floating chip that follows the finger
+    │   │   ├── tier-row.tsx       # one tier: label box + items (a drop zone)
+    │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
+    │   │   └── editor-sheet.tsx   # editor bottom sheet: options, tier edit, item actions
+    │   ├── ui/                    # generic UI: button, text-field, sheet, prompt-form,
+    │   │                          #   text-prompt-sheet, state-view (loading/empty/error)
+    │   ├── list-card.tsx          # Home list card
+    │   └── save-status.tsx        # autosave indicator / failure banner
+    ├── constants/
+    │   ├── app.ts           # APP_NAME, tagline
+    │   ├── theme.ts         # colors, spacing, radii, type scale
+    │   ├── tiers.ts         # DEFAULT_TIERS + color palette
+    │   ├── samples.ts       # sample packs on the Create screen
+    │   └── limits.ts        # max lengths and counts
+    ├── lib/
+    │   ├── types.ts         # data model (TierList, Tier, TierItem, UNRANKED)
+    │   ├── tierlist.ts      # all list operations (pure functions) + data repair
+    │   ├── validation.ts    # input normalization, duplicate checks, parsing
+    │   ├── storage.ts       # AsyncStorage load/save/backup
+    │   ├── ids.ts           # stable id generator
+    │   ├── confirm.ts       # cross-platform confirm dialog
+    │   └── __tests__/       # unit tests (node:test)
+    └── state/
+        └── tier-lists-context.tsx  # app state: load, autosave queue, save status
+```
+
+### Which file controls what
+
+| Concern | File(s) |
+|---|---|
+| **Navigation and screen titles** | `src/app/_layout.tsx` (Stack + per-route options). Routes are the file paths under `src/app/`. |
+| **Home screen** | `src/app/index.tsx`, `src/components/list-card.tsx` |
+| **Create screen** | `src/app/new.tsx` |
+| **Editor screen** | `src/app/list/[id]/index.tsx` + everything in `src/components/editor/` |
+| **Items screen** | `src/app/list/[id]/items.tsx` |
+| **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts` |
+| **Validation rules** | `src/lib/validation.ts`, `src/constants/limits.ts` |
+| **Storage** | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves) |
+| **Drag and drop** | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx` |
+| **Styling** | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file. |
+
+### How data flows
+
+```
+Screen ──update(list => moveItem(list, …))──▶ tier-lists-context
+                                              │  1. apply pure function from lib/tierlist.ts
+                                              │  2. update React state (UI re-renders)
+                                              └─ 3. queue write → lib/storage.ts → AsyncStorage
+```
+
+Screens never mutate lists directly. They pass a pure function from `lib/tierlist.ts` to `updateList`.
+
+---
+
+## 6. Common customizations
+
+### Change the app name
+
+1. `src/constants/app.ts` → `APP_NAME` (used in the home header) and `APP_TAGLINE`.
+2. `app.json` → `expo.name` (the name under the icon).
+3. Optional: `expo.slug` (the EAS project id, so change it **before** your first EAS build) and `expo.scheme` (the deep-link scheme).
+4. Optional: change the storage key prefix in `src/lib/storage.ts`. **Warning:** changing `STORAGE_KEY` makes existing saved lists invisible. Only do this before release, or add a migration.
+
+### Change colors
+
+- **App UI:** edit `Colors` in `src/constants/theme.ts` (background, primary, danger, and so on). Every screen reads from it.
+- **Tier swatches:** edit `TIER_PALETTE` in `src/constants/tiers.ts`. Keep the colors **light**, because tier text is dark (`Colors.tierInk`). Give every swatch a `name`, since screen readers use it.
+- **Splash and Android icon background:** `app.json` → `expo-splash-screen` plugin `backgroundColor`, and `android.adaptiveIcon.backgroundColor`.
+
+### Change the default tiers
+
+Edit `DEFAULT_TIERS` in `src/constants/tiers.ts`. For example, add `{ label: 'F', color: '#CED4DA' }`. This affects **new** lists only. Existing lists keep their own tiers.
+
+### Change sample content
+
+Edit `SAMPLE_PACKS` in `src/constants/samples.ts`. Each pack has an `id` (unique), a `name`, an `emoji`, a `title`, and `items` (plain strings, 40 characters max each).
+
+### Change limits
+
+Edit `src/constants/limits.ts`: title length, item length, tier-name length, max tiers, and max items. Validation and the input counters update automatically.
+
+### Change the app icon or splash
+
+Replace the files in `assets/images/` (`icon.png`, `android-icon-*.png`, `splash-icon.png`, `favicon.png`), or point `app.json` at new files. The iOS icon uses `assets/expo.icon`. These are still the Expo template's art; see [Known limitations](#9-known-limitations).
+
+---
+
+## 7. Adding a feature (recipe)
+
+Example: a "Duplicate list" action.
+
+1. **Logic:** add a pure function to `src/lib/tierlist.ts`, for example `duplicateTierList(list): TierList`. Give it new ids via `createId`. Never mutate the input.
+2. **Test it:** add a case to `src/lib/__tests__/tierlist.test.ts`, then run `npm test`. Tests import with explicit `.ts` extensions so Node can run them directly. Keep `lib/tierlist.ts`, `lib/validation.ts`, `lib/ids.ts`, `lib/types.ts`, and `constants/{tiers,limits}.ts` free of React Native imports.
+3. **State:** if it creates or removes lists, add a method to `src/state/tier-lists-context.tsx` that goes through `commit(...)`, so it autosaves and respects the "don't write before load" guard. If it changes a single list, just call `updateList(id, fn)`.
+4. **UI:** add a button, for example in `MenuBody` inside `src/components/editor/editor-sheet.tsx`, or on `list-card.tsx`.
+5. **New screen?** Add a file under `src/app/` (for example `src/app/list/[id]/share.tsx`) and register its title in `src/app/_layout.tsx`. Keep non-screen code outside `src/app/`.
+6. Run `npm run typecheck`, `npm run lint`, and `npm test`.
+
+**If you change the stored data shape**, bump `SCHEMA_VERSION` in `src/lib/storage.ts` and update `repairTierList` to convert old data. Never just rename fields, or users lose their lists.
+
+**React Compiler is enabled** (`app.json` → `experiments.reactCompiler`). The lint rules enforce its constraints. For example, Reanimated shared values must use `.get()` and `.set()` rather than `.value` inside components, and you can't read refs during render. Fix lint errors rather than disabling them.
+
+---
+
+## 8. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Expo Go says the project is incompatible | Install the Expo Go version for **SDK 58**, or use an emulator. Run `npx expo-doctor`. |
+| "Unable to resolve module …" after pulling changes | `npm install`, then `npx expo start -c` (clears the Metro cache). |
+| Version mismatch warnings | `npx expo install --fix` |
+| Dragging doesn't start | Hold the item still for about 0.25 s before moving. Moving immediately scrolls instead, which is intended. You can also tap the item and use **Move to**. |
+| The dragged chip appears offset from your finger | It positions relative to the editor's root view, measured on layout. Rotating the device or changing split-screen size mid-drag can cause a brief offset. Drop and try again. |
+| Edits show "Couldn't save … Retry" | Storage write failed (rare: full disk, OS restrictions). Free up space and tap **Retry**. Your changes are kept in memory meanwhile. |
+| Home shows "Saved data is damaged" | Tap **Try again**. If it persists, **Start fresh (keeps a backup)**. The old data stays under `rankit.tierlists.corrupt-backup` for manual recovery. |
+| Lint complains about `react-hooks/...` rules | These are React Compiler rules; see §7. |
+| Web: confirm dialogs look plain | Web uses the browser's `window.confirm`. This is intentional: React Native's `Alert` has no buttons on web. |
+
+---
+
+## 9. Known limitations
+
+- **Text items only.** There are no images (by design: no image API or network).
+- **No sharing, export, or import** yet. Lists exist only on one device.
+- **One list at a time is edited.** There is no undo history, although Reset and the confirmations prevent accidents.
+- Drag-and-drop drops the item **where your finger is**. There is no animated "make room" preview inside rows; the target row highlights instead.
+- Auto-scroll works for the tier area. The Unranked tray scrolls normally but doesn't auto-scroll while dragging. It is capped at about 4 rows, so long unranked lists need a quick scroll before you pick up an item.
+- **Fixed light theme.** `userInterfaceStyle` is set to `light`, and dark mode is not implemented.
+- **Template art:** the app icon and splash image are still the Expo template's. Replace them before publishing (§6).
+- Some template dependencies are unused (`expo-device`, `expo-symbols`, `expo-glass-effect`, `@expo/ui`, `expo-image`, `expo-web-browser`). They are harmless and were left so the template still builds as generated. Remove them with `npm uninstall` if you want a leaner install.
+- **Web works** (it bundles successfully) but is not the primary target. Drag-and-drop with a mouse uses the same long-press rule.
+
+### Checks that were and weren't run
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ passes |
+| `npx expo lint` (ESLint + React Compiler rules) | ✅ 0 errors, 0 warnings |
+| `npm test` (16 unit tests: moves, ordering, tiers, items, data repair, validation, duplicates, limits) | ✅ all pass |
+| `npx expo-doctor` | ✅ 20/20 checks |
+| `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle) | ✅ all three bundle |
+| **Running on a physical device or emulator** | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
+| Component/UI tests (Jest + Testing Library) | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested. |
+
+---
+
+## 10. Technical decisions (for maintainers)
+
+- **Expo SDK 58**, React Native 0.88, React 19.3, TypeScript (strict), and **Expo Router** with a Stack.
+- **Drag and drop** is built directly on **react-native-gesture-handler 3** (`usePanGesture` with `activateAfterLongPress`, `useTapGesture`, `useExclusiveGestures`) plus **react-native-reanimated 4**. Both are maintained by Software Mansion and already bundled with SDK 58, so they added **zero new dependencies**. `react-native-reanimated-dnd` was evaluated and rejected for three reasons:
+  - it uses Gesture Handler's legacy builder API,
+  - it leaves dropped items translated onto the drop slot instead of reflowing them into rows,
+  - it measures drop zones only on layout, so they go stale inside a scrolling editor.
+- **Storage:** one AsyncStorage key with a versioned JSON envelope, autosaved through a serialized write queue. The newest snapshot always wins, writes never overlap, failures are reported, and nothing writes before a successful load.
+- **IDs:** `createId(prefix)` combines time, a counter, and randomness. IDs are created once and persisted, and they never change.
+- **One modal at a time:** the editor uses a single bottom sheet whose content switches (menu → rename → …). Stacking native modals is unreliable on iOS.

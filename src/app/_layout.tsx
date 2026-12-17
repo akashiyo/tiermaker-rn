@@ -1,18 +1,37 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { APP_NAME } from '@/constants/app';
+import { Colors } from '@/constants/theme';
+import { TierListsProvider } from '@/state/tier-lists-context';
 
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <TierListsProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerTransparent: false,
+            headerStyle: { backgroundColor: Colors.background },
+            headerShadowVisible: false,
+            headerTintColor: Colors.primary,
+            headerTitleStyle: { color: Colors.ink, fontWeight: '800' },
+            contentStyle: { backgroundColor: Colors.background },
+          }}
+        >
+          <Stack.Screen name="index" options={{ title: APP_NAME }} />
+          <Stack.Screen name="new" options={{ title: 'New tier list', presentation: 'modal' }} />
+          <Stack.Screen name="list/[id]/index" options={{ title: '' }} />
+          <Stack.Screen name="list/[id]/items" options={{ title: 'Edit items' }} />
+        </Stack>
+      </TierListsProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.background },
+});

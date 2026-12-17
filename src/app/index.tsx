@@ -1,98 +1,129 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { ListCard } from '@/components/list-card';
+import { SaveStatus } from '@/components/save-status';
+import { Button } from '@/components/ui/button';
+import { StateView } from '@/components/ui/state-view';
+import { APP_TAGLINE } from '@/constants/app';
+import { Colors, MaxContentWidth, Spacing, Type } from '@/constants/theme';
+import { confirmAsync } from '@/lib/confirm';
+import type { TierList } from '@/lib/types';
+import { useTierLists } from '@/state/tier-lists-context';
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { status, loadError, loadErrorIsCorrupt, lists, reload, startFresh, deleteList, saveState } =
+    useTierLists();
+
+  const openNew = () => router.push('/new');
+
+  const confirmDelete = async (list: TierList) => {
+    const ok = await confirmAsync({
+      title: `Delete “${list.title}”?`,
+      message: 'This permanently removes the list from this device. It can’t be undone.',
+      confirmText: 'Delete',
+      destructive: true,
+    });
+    if (ok) deleteList(list.id);
+  };
+
+  if (status === 'loading') {
+    return <StateView kind="loading" title="Loading your lists…" />;
+  }
+
+  if (status === 'error') {
+    return (
+      <StateView
+        kind="error"
+        title="Couldn’t load your lists"
+        message={loadError ?? undefined}
+        actions={
+          <>
+            <Button label="Try again" onPress={reload} />
+            {loadErrorIsCorrupt ? (
+              <Button
+                label="Start fresh (keeps a backup)"
+                variant="danger"
+                onPress={async () => {
+                  const ok = await confirmAsync({
+                    title: 'Start with an empty library?',
+                    message:
+                      'The unreadable data will be copied to a backup slot on this device, then your list library will be empty.',
+                    confirmText: 'Start fresh',
+                    destructive: true,
+                  });
+                  if (ok) await startFresh();
+                }}
+              />
+            ) : null}
+          </>
+        }
+      />
+    );
+  }
+
+  const sorted = [...lists].sort((a, b) => b.updatedAt - a.updatedAt);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <View style={styles.root}>
+      <FlatList
+        data={sorted}
+        keyExtractor={(l) => l.id}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }, sorted.length === 0 && styles.flexGrow]}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <Text style={styles.tagline}>{APP_TAGLINE}</Text>
+            {saveState === 'error' ? <SaveStatus /> : null}
+          </View>
+        }
+        ListEmptyComponent={
+          <StateView
+            kind="empty"
+            emoji="🏆"
+            title="No tier lists yet"
+            message="Create your first list. Rank fruits, movies, snacks, anything."
+            actions={<Button label="Create a tier list" icon="＋" onPress={openNew} />}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
+        }
+        renderItem={({ item }) => (
+          <ListCard
+            list={item}
+            onOpen={() => router.push({ pathname: '/list/[id]', params: { id: item.id } })}
+            onDelete={() => void confirmDelete(item)}
           />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        )}
+        ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
+      />
+      {sorted.length > 0 ? (
+        <View style={[styles.fabWrap, { bottom: insets.bottom + Spacing.lg }]} pointerEvents="box-none">
+          <Button label="New tier list" icon="＋" onPress={openNew} style={styles.fab} />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
+  root: { flex: 1, backgroundColor: Colors.background },
+  content: {
+    paddingHorizontal: Spacing.lg,
+    width: '100%',
     maxWidth: MaxContentWidth,
+    alignSelf: 'center',
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  flexGrow: { flexGrow: 1 },
+  header: { paddingBottom: Spacing.lg, gap: Spacing.sm },
+  tagline: { ...Type.body, color: Colors.inkMuted },
+  fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  fab: {
+    paddingHorizontal: Spacing.xl,
+    shadowColor: '#211B33',
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
 });

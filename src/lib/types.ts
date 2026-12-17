@@ -1,0 +1,49 @@
+/**
+ * Core data model for Rank It!.
+ *
+ * A tier list owns a dictionary of items, an ordered list of tiers (each
+ * holding ordered item ids), and an ordered "unranked" pool. Every item id
+ * appears in exactly one container — `repairTierList` enforces that.
+ */
+
+export type ListId = string;
+export type TierId = string;
+export type ItemId = string;
+
+/** Special container id for the pool of items not yet placed in a tier. */
+export const UNRANKED = 'unranked';
+export type UnrankedId = typeof UNRANKED;
+
+/** Where an item can live: a tier or the unranked pool. */
+export type ContainerId = TierId | UnrankedId;
+
+export interface TierItem {
+  id: ItemId;
+  label: string;
+}
+
+export interface Tier {
+  id: TierId;
+  label: string;
+  /** Hex color, e.g. "#FF7A7A". Always paired with the visible label text. */
+  color: string;
+  itemIds: ItemId[];
+}
+
+export interface TierList {
+  id: ListId;
+  title: string;
+  tiers: Tier[];
+  unrankedIds: ItemId[];
+  items: Record<ItemId, TierItem>;
+  /** Epoch milliseconds. */
+  createdAt: number;
+  /** Epoch milliseconds. Bumped on every edit. */
+  updatedAt: number;
+}
+
+/** A tier template used when creating lists (no id, no items). */
+export interface TierPreset {
+  label: string;
+  color: string;
+}

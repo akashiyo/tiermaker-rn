@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 
 import { Icon, type IconName } from './icon';
+import { TierLoading } from './tier-loading';
 
 interface StateViewProps {
   kind: 'loading' | 'empty' | 'error';
@@ -18,7 +19,7 @@ export function StateView({ kind, icon, title, message, actions }: StateViewProp
   return (
     <View style={styles.wrap} accessibilityLiveRegion={kind === 'error' ? 'assertive' : 'polite'}>
       {kind === 'loading' ? (
-        <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="Chargement" />
+        <TierLoading />
       ) : (
         <View style={[styles.iconWrap, { backgroundColor: kind === 'error' ? Colors.dangerSoft : Colors.primarySoft }]}>
           <Icon

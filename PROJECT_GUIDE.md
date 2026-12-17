@@ -48,7 +48,7 @@ npx expo start       # start the dev server, then scan the QR code with Expo Go
 - **Tap the X icon** (top-right of the thumbnail) to delete the list. You are asked to confirm, because deletion cannot be undone.
 - **New tier list** (the floating button) opens the create screen.
 - **States:**
-  - _Loading_: a spinner while saved lists are read.
+  - _Loading_: an animation of a tier list being made (tiles rise from the Unranked tray into the S–D rows, in a loop) while saved lists are read. It is still when the device's Reduce Motion setting is on. The same animation shows while a list or the items screen opens.
   - _Empty_: a friendly message with a "Create a tier list" button.
   - _Error_: "Couldn't load your lists", with **Try again**. If the stored data is damaged, there is also **Start fresh (keeps a backup)**. See [Storage](#4-where-your-data-is-stored).
 
@@ -180,7 +180,8 @@ TierMaker/
     │   ├── ui/                    # generic UI: button, icon (all app icons, via expo-symbols),
     │   │                          #   icon-button, tag-chip, text-field, sheet, toast,
     │   │                          #   confirm-host (in-app yes/no dialog behind confirmAsync),
-    │   │                          #   prompt-form, text-prompt-sheet, state-view (loading/empty/error)
+    │   │                          #   prompt-form, text-prompt-sheet, state-view (loading/empty/error),
+    │   │                          #   tier-loading (animated loading screen: tiles dropping into S–D)
     │   ├── list-card.tsx          # Home list card
     │   ├── list-cover.tsx         # card picture: cover image, or the tier-table miniature
     │   ├── cover-editor.tsx       # preview + Choose/Change/Remove list cover

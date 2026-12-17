@@ -55,9 +55,9 @@ export function Button({
 
 const VARIANTS: Record<ButtonVariant, { bg: string; pressed: string; fg: string; border: string }> = {
   primary: { bg: Colors.primary, pressed: Colors.primaryPressed, fg: Colors.onPrimary, border: Colors.primary },
-  secondary: { bg: Colors.surface, pressed: Colors.surfaceMuted, fg: Colors.ink, border: Colors.border },
+  secondary: { bg: Colors.surfaceMuted, pressed: Colors.border, fg: Colors.ink, border: Colors.border },
   ghost: { bg: 'transparent', pressed: Colors.primarySoft, fg: Colors.primary, border: 'transparent' },
-  danger: { bg: Colors.dangerSoft, pressed: '#FFD0DE', fg: Colors.danger, border: Colors.dangerSoft },
+  danger: { bg: Colors.dangerSoft, pressed: 'rgba(255, 107, 107, 0.3)', fg: Colors.danger, border: Colors.danger },
 };
 
 const styles = StyleSheet.create({

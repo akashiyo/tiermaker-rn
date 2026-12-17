@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Radius, Spacing, Type } from '@/constants/theme';
+import { Colors, ROW_MIN_HEIGHT, TIER_LABEL_WIDTH } from '@/constants/theme';
 import { colorName } from '@/constants/tiers';
 import type { Tier, TierList } from '@/lib/types';
 
@@ -10,10 +10,18 @@ import { ItemChip } from './item-chip';
 interface TierRowProps {
   tier: Tier;
   list: TierList;
+  isFirst: boolean;
+  isLast: boolean;
   onEditTier: () => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
 }
 
-export function TierRow({ tier, list, onEditTier }: TierRowProps) {
+/**
+ * One row of the tier table: colored label cell | item tiles | controls
+ * column (⚙ settings, ▲ ▼ reorder). Rows are separated by black grid lines.
+ */
+export function TierRow({ tier, list, isFirst, isLast, onEditTier, onMoveUp, onMoveDown }: TierRowProps) {
   const drag = useDrag();
   const isHover = drag.hoverZone === tier.id;
   const count = tier.itemIds.length;
@@ -22,76 +30,107 @@ export function TierRow({ tier, list, onEditTier }: TierRowProps) {
     <View
       ref={(view) => drag.registerZone(tier.id, view)}
       collapsable={false}
-      style={[styles.row, isHover && styles.rowHover]}
+      style={[styles.row, isLast && styles.rowLast]}
     >
       <Pressable
         onPress={onEditTier}
         accessibilityRole="button"
         accessibilityLabel={`Tier ${tier.label}, ${colorName(tier.color)}, ${count} item${count === 1 ? '' : 's'}`}
-        accessibilityHint="Edit this tier’s name, color, or position"
-        style={({ pressed }) => [styles.label, { backgroundColor: tier.color }, pressed && styles.labelPressed]}
+        accessibilityHint="Opens row settings"
+        style={({ pressed }) => [styles.label, { backgroundColor: tier.color }, pressed && styles.pressed]}
       >
         <Text
-          style={[styles.labelText, tier.label.length > 3 && styles.labelTextLong]}
+          style={[styles.labelText, tier.label.length > 2 && styles.labelTextLong]}
           numberOfLines={3}
           adjustsFontSizeToFit
           minimumFontScale={0.6}
         >
           {tier.label}
         </Text>
-        <Text style={styles.editHint} importantForAccessibility="no" accessibilityElementsHidden>
-          ✎
-        </Text>
       </Pressable>
-      <View style={styles.items}>
-        {count === 0 ? (
-          <Text style={[styles.empty, isHover && styles.emptyHover]} importantForAccessibility="no">
-            {isHover ? 'Drop here' : 'Empty'}
-          </Text>
-        ) : (
-          tier.itemIds.map((id) => {
-            const item = list.items[id];
-            return item ? <ItemChip key={id} item={item} containerLabel={`in tier ${tier.label}`} /> : null;
-          })
-        )}
+
+      <View style={[styles.items, isHover && styles.itemsHover]}>
+        {tier.itemIds.map((id) => {
+          const item = list.items[id];
+          return item ? <ItemChip key={id} item={item} containerLabel={`in tier ${tier.label}`} /> : null;
+        })}
+      </View>
+
+      <View style={styles.controls}>
+        <ControlButton glyph={'\u2699\uFE0E'} label={`Settings for tier ${tier.label}`} onPress={onEditTier} big />
+        <ControlButton glyph="▲" label={`Move tier ${tier.label} up`} onPress={onMoveUp} disabled={isFirst} />
+        <ControlButton glyph="▼" label={`Move tier ${tier.label} down`} onPress={onMoveDown} disabled={isLast} />
       </View>
     </View>
+  );
+}
+
+function ControlButton({
+  glyph,
+  label,
+  onPress,
+  disabled,
+  big,
+}: {
+  glyph: string;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  big?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
+      hitSlop={{ left: 6, right: 6 }}
+      style={({ pressed }) => [styles.control, pressed && styles.controlPressed]}
+    >
+      <Text style={[styles.controlText, big && styles.controlTextBig, disabled && styles.controlDisabled]}>
+        {glyph}
+      </Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    minHeight: 76,
-    backgroundColor: Colors.surface,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-    borderColor: Colors.border,
-    overflow: 'hidden',
+    minHeight: ROW_MIN_HEIGHT,
+    borderTopWidth: 2,
+    borderColor: Colors.grid,
+    backgroundColor: Colors.rowBackground,
   },
-  rowHover: {
-    borderColor: Colors.dropHighlight,
-    backgroundColor: Colors.primarySoft,
-  },
+  rowLast: { borderBottomWidth: 2 },
   label: {
-    width: 76,
+    width: TIER_LABEL_WIDTH,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: Spacing.xs,
+    padding: 4,
   },
-  labelPressed: { opacity: 0.8 },
-  labelText: { fontSize: 28, fontWeight: '900', color: Colors.tierInk, textAlign: 'center' },
+  pressed: { opacity: 0.8 },
+  labelText: { fontSize: 24, fontWeight: '500', color: Colors.tierInk, textAlign: 'center' },
   labelTextLong: { fontSize: 15 },
-  editHint: { position: 'absolute', right: 5, bottom: 3, fontSize: 11, color: Colors.tierInk, opacity: 0.55 },
   items: {
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'center',
-    alignContent: 'center',
-    gap: Spacing.sm,
-    padding: Spacing.sm,
+    alignContent: 'flex-start',
+    gap: 2,
+    padding: 2,
   },
-  empty: { ...Type.small, color: Colors.inkMuted, opacity: 0.6, paddingHorizontal: Spacing.xs },
-  emptyHover: { color: Colors.primary, opacity: 1, fontWeight: '800' },
+  itemsHover: { backgroundColor: Colors.dropTint },
+  controls: {
+    width: 40,
+    backgroundColor: Colors.controls,
+    justifyContent: 'center',
+    paddingVertical: 2,
+  },
+  control: { flex: 1, minHeight: 26, alignItems: 'center', justifyContent: 'center' },
+  controlPressed: { backgroundColor: '#2A2A2A' },
+  controlText: { fontSize: 13, color: Colors.controlsInk },
+  controlTextBig: { fontSize: 22 },
+  controlDisabled: { opacity: 0.25 },
 });

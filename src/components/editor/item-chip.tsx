@@ -8,7 +8,7 @@ import {
 } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Colors, Radius, Spacing, Type } from '@/constants/theme';
+import { Colors, TILE_SIZE } from '@/constants/theme';
 import type { TierItem } from '@/lib/types';
 
 import { useDrag } from './drag-context';
@@ -22,11 +22,11 @@ interface ItemChipProps {
   containerLabel: string;
 }
 
-/** Visual chip, shared by real chips and the floating drag ghost. */
+/** Square tile, shared by real items and the floating drag ghost. */
 export function ChipFace({ label, lifted }: { label: string; lifted?: boolean }) {
   return (
-    <View style={[styles.chip, lifted && styles.lifted]}>
-      <Text style={styles.text} numberOfLines={2}>
+    <View style={[styles.tile, lifted && styles.lifted]}>
+      <Text style={styles.text} numberOfLines={4} adjustsFontSizeToFit minimumFontScale={0.7}>
         {label}
       </Text>
     </View>
@@ -115,25 +115,23 @@ export function ItemChip({ item, containerLabel }: ItemChipProps) {
 }
 
 const styles = StyleSheet.create({
-  chip: {
-    minHeight: 40,
-    maxWidth: 220,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.chip,
-    borderWidth: 1.5,
-    borderColor: Colors.chipBorder,
+  tile: {
+    width: TILE_SIZE,
+    height: TILE_SIZE,
+    padding: 4,
+    backgroundColor: Colors.tile,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   lifted: {
-    borderColor: Colors.primary,
-    shadowColor: '#211B33',
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
+    borderWidth: 2,
+    borderColor: Colors.dropHighlight,
+    shadowColor: '#000000',
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
+    elevation: 10,
   },
-  text: { ...Type.label, color: Colors.ink },
+  text: { fontSize: 13, lineHeight: 16, fontWeight: '700', color: Colors.tileInk, textAlign: 'center' },
   placeholder: { opacity: 0.25 },
 });

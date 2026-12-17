@@ -1,30 +1,32 @@
 import type { TierPreset } from '../lib/types.ts';
 
 /**
- * Named swatches offered in the tier color picker. Names are shown to
+ * Named swatches offered in the row settings dialog. Names are shown to
  * screen readers so color is never the only cue. All swatches are light
- * enough for dark label text (see `Colors.tierInk`).
+ * pastels so black label text (`Colors.tierInk`) stays readable.
  */
 export const TIER_PALETTE: readonly { name: string; color: string }[] = [
-  { name: 'Coral', color: '#FF7A7A' },
-  { name: 'Tangerine', color: '#FFB86B' },
-  { name: 'Sunshine', color: '#FFE066' },
-  { name: 'Mint', color: '#8CE99A' },
-  { name: 'Sky', color: '#74C0FC' },
-  { name: 'Lavender', color: '#B197FC' },
-  { name: 'Bubblegum', color: '#F7A1C4' },
-  { name: 'Seafoam', color: '#63E6BE' },
-  { name: 'Sand', color: '#E9D8A6' },
-  { name: 'Pebble', color: '#CED4DA' },
+  { name: 'Red', color: '#FF7F7F' },
+  { name: 'Orange', color: '#FFBF7F' },
+  { name: 'Gold', color: '#FFDF7F' },
+  { name: 'Yellow', color: '#FFFF7F' },
+  { name: 'Lime', color: '#BFFF7F' },
+  { name: 'Green', color: '#7FFF7F' },
+  { name: 'Cyan', color: '#7FFFFF' },
+  { name: 'Sky', color: '#7FBFFF' },
+  { name: 'Blue', color: '#7F7FFF' },
+  { name: 'Pink', color: '#FF7FFF' },
+  { name: 'Purple', color: '#BF7FBF' },
+  { name: 'Gray', color: '#CFCFCF' },
 ];
 
 /** Tiers every new list starts with. Edit to change the defaults. */
 export const DEFAULT_TIERS: readonly TierPreset[] = [
-  { label: 'S', color: '#FF7A7A' },
-  { label: 'A', color: '#FFB86B' },
-  { label: 'B', color: '#FFE066' },
-  { label: 'C', color: '#8CE99A' },
-  { label: 'D', color: '#74C0FC' },
+  { label: 'S', color: '#FF7F7F' },
+  { label: 'A', color: '#FFBF7F' },
+  { label: 'B', color: '#FFDF7F' },
+  { label: 'C', color: '#FFFF7F' },
+  { label: 'D', color: '#BFFF7F' },
 ];
 
 export function colorName(color: string): string {

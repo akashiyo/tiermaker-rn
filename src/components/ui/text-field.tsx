@@ -29,6 +29,8 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
         accessibilityLabel={label}
         accessibilityHint={error ?? hint ?? undefined}
         placeholderTextColor={Colors.inkMuted}
+        keyboardAppearance="dark"
+        selectionColor={Colors.primary}
         style={[styles.input, multiline && styles.multiline, !!error && styles.inputError, style]}
         {...rest}
       />
@@ -56,7 +58,7 @@ const styles = StyleSheet.create({
   input: {
     ...Type.body,
     color: Colors.ink,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
     borderWidth: 1.5,
     borderColor: Colors.border,
     borderRadius: Radius.md,

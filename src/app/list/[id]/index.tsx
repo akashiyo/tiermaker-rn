@@ -13,7 +13,7 @@ import { StateView } from '@/components/ui/state-view';
 import { LIMITS } from '@/constants/limits';
 import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
 import { confirmAsync } from '@/lib/confirm';
-import { moveItem } from '@/lib/tierlist';
+import { moveItem, moveTier } from '@/lib/tierlist';
 import type { TierList } from '@/lib/types';
 import { useTierLists } from '@/state/tier-lists-context';
 
@@ -80,7 +80,7 @@ export default function EditorScreen() {
     <>
       <Stack.Screen
         options={{
-          title: list.title,
+          title: '',
           headerRight: () => (
             <Pressable
               onPress={() => setSheet({ kind: 'menu' })}
@@ -102,6 +102,7 @@ export default function EditorScreen() {
         <EditorBody
           list={list}
           onEditTier={(tierId) => setSheet({ kind: 'tier', tierId })}
+          onMoveTier={(tierId, direction) => update((l) => moveTier(l, tierId, direction))}
           onAddTier={() => setSheet({ kind: 'addTier' })}
           onEditItems={() => router.push({ pathname: '/list/[id]/items', params: { id: list.id } })}
         />
@@ -121,11 +122,13 @@ export default function EditorScreen() {
 function EditorBody({
   list,
   onEditTier,
+  onMoveTier,
   onAddTier,
   onEditItems,
 }: {
   list: TierList;
   onEditTier: (tierId: string) => void;
+  onMoveTier: (tierId: string, direction: -1 | 1) => void;
   onAddTier: () => void;
   onEditItems: () => void;
 }) {
@@ -149,21 +152,32 @@ function EditorBody({
           onContentSizeChange={(w, h) => onContentSizeChange(w, h)}
           contentContainerStyle={styles.content}
         >
-          <Text style={styles.hint}>
-            <Text style={styles.hintStrong}>Long-press</Text> an item and drag it into a tier.{' '}
-            <Text style={styles.hintStrong}>Tap</Text> an item or a tier label for more options.
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
+            {list.title}
           </Text>
-          {list.tiers.map((tier) => (
-            <TierRow key={tier.id} tier={tier} list={list} onEditTier={() => onEditTier(tier.id)} />
-          ))}
+          <Text style={styles.hint}>Long-press an item to drag it. Tap it to move, rename or delete.</Text>
+          <View style={styles.table}>
+            {list.tiers.map((tier, index) => (
+              <TierRow
+                key={tier.id}
+                tier={tier}
+                list={list}
+                isFirst={index === 0}
+                isLast={index === list.tiers.length - 1}
+                onEditTier={() => onEditTier(tier.id)}
+                onMoveUp={() => onMoveTier(tier.id, -1)}
+                onMoveDown={() => onMoveTier(tier.id, 1)}
+              />
+            ))}
+          </View>
           {list.tiers.length < LIMITS.maxTiers ? (
             <Pressable
               onPress={onAddTier}
               accessibilityRole="button"
               accessibilityLabel="Add a tier"
-              style={({ pressed }) => [styles.addTier, pressed && { backgroundColor: Colors.primarySoft }]}
+              style={({ pressed }) => [styles.addTier, pressed && { backgroundColor: Colors.surfaceMuted }]}
             >
-              <Text style={styles.addTierText}>＋ Add tier</Text>
+              <Text style={styles.addTierText}>＋ Add a row</Text>
             </Pressable>
           ) : null}
         </ScrollView>
@@ -178,25 +192,26 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
   viewport: { flex: 1 },
   content: {
-    padding: Spacing.lg,
-    gap: Spacing.sm,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  hint: { ...Type.small, color: Colors.inkMuted, marginBottom: Spacing.xs },
-  hintStrong: { fontWeight: '800', color: Colors.ink },
+  title: { ...Type.title, color: Colors.ink, textAlign: 'center', paddingHorizontal: Spacing.lg },
+  hint: { ...Type.small, color: Colors.inkMuted, textAlign: 'center', marginTop: 2, marginBottom: Spacing.md, paddingHorizontal: Spacing.lg },
+  // Edge-to-edge tier table with black grid lines.
+  table: { borderLeftWidth: 2, borderRightWidth: 2, borderColor: Colors.grid },
   addTier: {
-    minHeight: 52,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: Colors.border,
+    minHeight: 44,
+    marginTop: Spacing.md,
+    marginHorizontal: Spacing.lg,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: Spacing.xs,
   },
-  addTierText: { ...Type.label, color: Colors.primary },
+  addTierText: { ...Type.label, color: Colors.ink },
   headerButton: { paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   headerButtonText: { ...Type.label, fontSize: 16, color: Colors.primary },
 });

@@ -3,29 +3,41 @@ import { Platform } from 'react-native';
 /**
  * App-wide design tokens. Change colors here to restyle the whole app.
  * (Tier colors live in ./tiers.ts.)
+ *
+ * Look: dark "tier table" style — near-black page, black grid lines between
+ * rows, pastel tier labels with black text, square item tiles.
  */
 export const Colors = {
-  background: '#FFF7EE',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F6EEE4',
-  border: '#EADFD2',
-  ink: '#211B33',
-  inkMuted: '#6A6280',
-  primary: '#6A4BF0',
-  primaryPressed: '#5638D6',
+  background: '#1A1A17',
+  surface: '#262624',
+  surfaceMuted: '#30302D',
+  border: '#3D3D39',
+  ink: '#F2F2F0',
+  inkMuted: '#A6A69E',
+  primary: '#4F8EF7',
+  primaryPressed: '#3B78E0',
   onPrimary: '#FFFFFF',
-  primarySoft: '#ECE7FF',
-  danger: '#D6336C',
-  dangerSoft: '#FFE3EC',
-  success: '#2B8A3E',
-  warning: '#B35C00',
+  primarySoft: 'rgba(79, 142, 247, 0.18)',
+  danger: '#FF6B6B',
+  dangerSoft: 'rgba(255, 107, 107, 0.16)',
+  success: '#7BD88F',
+  warning: '#FFC46B',
   /** Text drawn on top of tier colors (all palette swatches are light). */
-  tierInk: '#211B33',
+  tierInk: '#000000',
+  /** Grid lines between tier rows and around the table. */
+  grid: '#000000',
+  /** Background of the item area of a tier row. */
+  rowBackground: '#1A1A17',
+  /** Per-row control column (⚙ ▲ ▼). */
+  controls: '#000000',
+  controlsInk: '#E6E6E6',
   /** Drop-target highlight. */
-  dropHighlight: '#6A4BF0',
-  chip: '#FFFFFF',
-  chipBorder: '#DDD2C4',
-  overlay: 'rgba(33, 27, 51, 0.45)',
+  dropHighlight: '#FFFFFF',
+  dropTint: 'rgba(255, 255, 255, 0.08)',
+  /** Item tiles. */
+  tile: '#F2F2F2',
+  tileInk: '#111111',
+  overlay: 'rgba(0, 0, 0, 0.72)',
 } as const;
 
 export const Spacing = {
@@ -37,35 +49,37 @@ export const Spacing = {
   xxl: 32,
 } as const;
 
+/** Small, square-ish corners throughout. */
 export const Radius = {
-  sm: 8,
-  md: 12,
-  lg: 18,
-  pill: 999,
+  sm: 2,
+  md: 4,
+  lg: 6,
+  pill: 6,
 } as const;
 
-export const FontFamily = Platform.select({
-  ios: 'ui-rounded',
-  default: undefined,
-});
+/** Item tile edge length (tiles are square). */
+export const TILE_SIZE = 72;
+/** Tier label column width / minimum row height. */
+export const TIER_LABEL_WIDTH = 84;
+export const ROW_MIN_HEIGHT = 84;
 
 export const Type = {
-  hero: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5 },
-  title: { fontSize: 22, fontWeight: '800' },
-  heading: { fontSize: 17, fontWeight: '800' },
+  hero: { fontSize: 28, fontWeight: '800' },
+  title: { fontSize: 20, fontWeight: '800' },
+  heading: { fontSize: 16, fontWeight: '800' },
   body: { fontSize: 16, fontWeight: '500' },
   label: { fontSize: 14, fontWeight: '700' },
   small: { fontSize: 13, fontWeight: '500' },
 } as const;
 
 export const Shadow = Platform.select({
-  web: { boxShadow: '0 2px 10px rgba(33,27,51,0.08)' },
+  web: { boxShadow: '0 2px 10px rgba(0,0,0,0.5)' },
   default: {
-    shadowColor: '#211B33',
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
+    shadowColor: '#000000',
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
+    elevation: 3,
   },
 });
 

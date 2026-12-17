@@ -66,15 +66,22 @@ export default function HomeScreen() {
   }
 
   const sorted = [...lists].sort((a, b) => b.updatedAt - a.updatedAt);
+  // Two-column grid; pad odd counts with an empty cell so cards stay equal width.
+  const cells: (TierList | null)[] = sorted.length % 2 === 1 ? [...sorted, null] : sorted;
 
   return (
     <View style={styles.root}>
       <FlatList
-        data={sorted}
-        keyExtractor={(l) => l.id}
+        data={cells}
+        keyExtractor={(l, index) => l?.id ?? `spacer-${index}`}
+        numColumns={2}
+        columnWrapperStyle={styles.columns}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }, sorted.length === 0 && styles.flexGrow]}
         ListHeaderComponent={
           <View style={styles.header}>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              My tier lists
+            </Text>
             <Text style={styles.tagline}>{APP_TAGLINE}</Text>
             {saveState === 'error' ? <SaveStatus /> : null}
           </View>
@@ -88,13 +95,17 @@ export default function HomeScreen() {
             actions={<Button label="Create a tier list" icon="＋" onPress={openNew} />}
           />
         }
-        renderItem={({ item }) => (
-          <ListCard
-            list={item}
-            onOpen={() => router.push({ pathname: '/list/[id]', params: { id: item.id } })}
-            onDelete={() => void confirmDelete(item)}
-          />
-        )}
+        renderItem={({ item }) =>
+          item ? (
+            <ListCard
+              list={item}
+              onOpen={() => router.push({ pathname: '/list/[id]', params: { id: item.id } })}
+              onDelete={() => void confirmDelete(item)}
+            />
+          ) : (
+            <View style={styles.spacer} />
+          )
+        }
         ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       />
       {sorted.length > 0 ? (
@@ -115,13 +126,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   flexGrow: { flexGrow: 1 },
-  header: { paddingBottom: Spacing.lg, gap: Spacing.sm },
-  tagline: { ...Type.body, color: Colors.inkMuted },
+  header: { paddingTop: Spacing.sm, paddingBottom: Spacing.lg, gap: Spacing.xs },
+  sectionTitle: { ...Type.hero, color: Colors.ink },
+  tagline: { ...Type.small, color: Colors.inkMuted },
+  columns: { gap: Spacing.md },
+  spacer: { flex: 1 },
   fabWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   fab: {
     paddingHorizontal: Spacing.xl,
-    shadowColor: '#211B33',
-    shadowOpacity: 0.25,
+    shadowColor: '#000000',
+    shadowOpacity: 0.5,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,

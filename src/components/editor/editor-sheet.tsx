@@ -13,7 +13,6 @@ import {
   findContainer,
   itemLabels,
   moveItem,
-  moveTier,
   rankedCount,
   recolorTier,
   removeItem,
@@ -128,7 +127,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       />
     );
   } else if (state?.kind === 'addTier') {
-    title = 'Add a tier';
+    title = 'Add a row';
     const atMax = list.tiers.length >= LIMITS.maxTiers;
     body = atMax ? (
       <Text style={styles.note}>You’ve reached the maximum of {LIMITS.maxTiers} tiers.</Text>
@@ -139,7 +138,7 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
         placeholder="e.g. F, Meh, Top 3"
         initialValue=""
         maxLength={LIMITS.tierLabelMax}
-        confirmLabel="Add tier"
+        confirmLabel="Add row"
         validate={(v) => validateTierLabel(v, list.tiers.map((t) => t.label))}
         onDirtyChange={setDirty}
         onCancel={close}
@@ -150,29 +149,11 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
       />
     );
   } else if (state?.kind === 'tier' && tier) {
-    const index = list.tiers.findIndex((t) => t.id === tier.id);
-    title = `Edit tier “${tier.label}”`;
+    title = 'Row settings';
     body = (
       <>
-        <PromptForm
-          key={`tier-${tier.id}`}
-          label="Tier name"
-          initialValue={tier.label}
-          maxLength={LIMITS.tierLabelMax}
-          confirmLabel="Save name"
-          autoFocus={false}
-          validate={(v) =>
-            validateTierLabel(
-              v,
-              list.tiers.map((t) => t.label),
-              tier.label,
-            )
-          }
-          onDirtyChange={setDirty}
-          onSubmit={(v) => update((l) => renameTier(l, tier.id, v))}
-        />
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Color</Text>
+          <Text style={styles.sectionTitle}>Label background color</Text>
           <View style={styles.swatches} accessibilityRole="radiogroup">
             {TIER_PALETTE.map((swatch) => {
               const selected = swatch.color.toLowerCase() === tier.color.toLowerCase();
@@ -192,31 +173,25 @@ export function EditorSheet({ state, list, setState, update, onEditItems, onDele
           </View>
           <Text style={styles.note}>Selected: {colorName(tier.color)}</Text>
         </View>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Position</Text>
-          <View style={styles.rowButtons}>
-            <Button
-              label="Move up"
-              icon="↑"
-              variant="secondary"
-              size="sm"
-              disabled={index <= 0}
-              onPress={() => update((l) => moveTier(l, tier.id, -1))}
-              style={styles.flex}
-            />
-            <Button
-              label="Move down"
-              icon="↓"
-              variant="secondary"
-              size="sm"
-              disabled={index >= list.tiers.length - 1}
-              onPress={() => update((l) => moveTier(l, tier.id, 1))}
-              style={styles.flex}
-            />
-          </View>
-        </View>
+        <PromptForm
+          key={`tier-${tier.id}`}
+          label="Label text"
+          initialValue={tier.label}
+          maxLength={LIMITS.tierLabelMax}
+          confirmLabel="Save label"
+          autoFocus={false}
+          validate={(v) =>
+            validateTierLabel(
+              v,
+              list.tiers.map((t) => t.label),
+              tier.label,
+            )
+          }
+          onDirtyChange={setDirty}
+          onSubmit={(v) => update((l) => renameTier(l, tier.id, v))}
+        />
         <Button
-          label="Delete tier"
+          label="Delete row"
           variant="danger"
           disabled={list.tiers.length <= LIMITS.minTiers}
           accessibilityHint={list.tiers.length <= LIMITS.minTiers ? 'A list needs at least one tier' : undefined}
@@ -326,7 +301,7 @@ function MenuBody({
       <Button label="Rename list" icon="✎" variant="secondary" onPress={onRename} />
       <Button label="Add or edit items" icon="☰" variant="secondary" onPress={onEditItems} />
       <Button
-        label="Add a tier"
+        label="Add a row"
         icon="＋"
         variant="secondary"
         onPress={onAddTier}
@@ -374,10 +349,10 @@ function TargetButton({
         pressed && { opacity: 0.75 },
       ]}
     >
-      <Text style={styles.targetText} numberOfLines={1}>
+      <Text style={[styles.targetText, wide && styles.targetTextOnDark]} numberOfLines={1}>
         {label}
       </Text>
-      {current ? <Text style={styles.targetHere}>current</Text> : null}
+      {current ? <Text style={[styles.targetHere, wide && styles.targetTextOnDark]}>current</Text> : null}
     </Pressable>
   );
 }
@@ -389,18 +364,16 @@ const styles = StyleSheet.create({
   note: { ...Type.small, color: Colors.inkMuted },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
   swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 2,
-    borderColor: 'rgba(0,0,0,0.08)',
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
   swatchSelected: { borderColor: Colors.ink, borderWidth: 3 },
   swatchCheck: { fontSize: 18, fontWeight: '900', color: Colors.tierInk },
-  rowButtons: { flexDirection: 'row', gap: Spacing.md },
-  flex: { flex: 1 },
   targets: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   target: {
     minWidth: 56,
@@ -413,7 +386,8 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   targetWide: { borderColor: Colors.border },
-  targetCurrent: { borderColor: Colors.ink, borderStyle: 'dashed' },
+  targetCurrent: { borderColor: Colors.ink, borderStyle: 'dashed', opacity: 0.85 },
   targetText: { ...Type.heading, color: Colors.tierInk },
+  targetTextOnDark: { color: Colors.ink },
   targetHere: { fontSize: 10, fontWeight: '700', color: Colors.tierInk },
 });

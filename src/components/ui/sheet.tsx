@@ -9,9 +9,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, MaxContentWidth, Radius, Spacing, Type } from '@/constants/theme';
+import { Colors, Radius, Spacing, Type } from '@/constants/theme';
 
 interface SheetProps {
   visible: boolean;
@@ -22,11 +21,13 @@ interface SheetProps {
   footer?: ReactNode;
 }
 
-/** Bottom sheet built on the core Modal (no extra dependency). */
+/**
+ * Centered dialog built on the core Modal (no extra dependency).
+ * (Named "Sheet" for history; it renders as a settings-style dialog.)
+ */
 export function Sheet({ visible, title, onRequestClose, children, footer }: SheetProps) {
-  const insets = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onRequestClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onRequestClose}>
       <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -36,11 +37,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
         >
           <View style={styles.backdrop} />
         </Pressable>
-        <View
-          style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, Spacing.lg) }]}
-          accessibilityViewIsModal
-        >
-          <View style={styles.grabber} />
+        <View style={styles.dialog} accessibilityViewIsModal>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
               {title}
@@ -50,7 +47,7 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
               accessibilityRole="button"
               accessibilityLabel="Close"
               hitSlop={10}
-              style={({ pressed }) => [styles.close, pressed && { backgroundColor: Colors.border }]}
+              style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}
             >
               <Text style={styles.closeText}>✕</Text>
             </Pressable>
@@ -70,47 +67,37 @@ export function Sheet({ visible, title, onRequestClose, children, footer }: Shee
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
+  root: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.lg },
   backdrop: { flex: 1, backgroundColor: Colors.overlay },
-  sheet: {
+  dialog: {
     width: '100%',
-    maxWidth: MaxContentWidth,
+    maxWidth: 480,
     maxHeight: '88%',
-    backgroundColor: Colors.background,
-    borderTopLeftRadius: Radius.lg + 6,
-    borderTopRightRadius: Radius.lg + 6,
-    paddingTop: Spacing.sm,
-  },
-  grabber: {
-    alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: Colors.border,
-    marginBottom: Spacing.sm,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: 'hidden',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: Spacing.xl,
     gap: Spacing.md,
+    paddingLeft: Spacing.lg,
+    paddingRight: Spacing.sm,
+    paddingVertical: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
-  title: { ...Type.title, color: Colors.ink, flex: 1 },
-  close: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: Colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: { fontSize: 16, fontWeight: '800', color: Colors.inkMuted },
+  title: { ...Type.heading, color: Colors.ink, flex: 1 },
+  close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  closeText: { fontSize: 18, fontWeight: '700', color: Colors.inkMuted },
   body: { flexGrow: 0 },
-  bodyContent: { padding: Spacing.xl, gap: Spacing.lg },
+  bodyContent: { padding: Spacing.lg, gap: Spacing.lg },
   footer: {
     flexDirection: 'row',
     gap: Spacing.md,
-    paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.sm,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.lg,
   },
 });

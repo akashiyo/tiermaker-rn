@@ -11,7 +11,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <TierListsProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack
           screenOptions={{
             headerTransparent: false,

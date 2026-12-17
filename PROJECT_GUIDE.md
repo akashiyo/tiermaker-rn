@@ -26,7 +26,7 @@ Everything is saved **automatically on the device**. There is no account, server
 ### Requirements
 
 - **Node.js 22.13 or newer.** Expo SDK 58 requires at least 22.13. The project was checked with Node 26.
-- A phone with **Expo Go** for SDK 58 (from the App Store or Play Store), *or* an Android emulator or iOS simulator.
+- A phone with **Expo Go** for SDK 58 (from the App Store or Play Store), _or_ an Android emulator or iOS simulator.
 
 The app uses only modules that ship with Expo Go (AsyncStorage, Gesture Handler, Reanimated). **No development build is needed.**
 
@@ -39,38 +39,18 @@ npm install          # install dependencies (uses package-lock.json)
 npx expo start       # start the dev server, then scan the QR code with Expo Go
 ```
 
-Useful shortcuts in the dev server: `a` opens Android, `i` opens the iOS simulator, `w` opens web, and `r` reloads.
-
-Other scripts:
-
-| Command | What it does |
-|---|---|
-| `npm run android` / `npm run ios` / `npm run web` | Start the dev server and open that platform |
-| `npm test` | Run the unit tests for tier-list logic and validation (Node's built-in test runner, no extra tools) |
-| `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
-| `npm run lint` | ESLint via `expo lint` (includes the React Compiler rules) |
-| `npx expo-doctor` | Check dependency and config health |
-
-To add a package, always use `npx expo install <package>`. It picks a version that is compatible with SDK 58.
-
-### Building a real app (optional)
-
-Use EAS: `npx eas-cli@latest build --platform android` (or `ios`). Native `ios/` and `android/` folders are **generated**, so don't create them by hand. Configure native settings in `app.json`.
-
----
-
 ## 3. Using the app
 
 ### Home screen ("Rank It!")
 
-- Shows your lists, most recently edited first. Each card shows the tier labels, the item count, how many items are ranked, a progress bar, and when the list was last edited.
+- Shows your lists in a **two-column grid**, most recently edited first. Each card's thumbnail is a miniature of the tier table: colored labels, plus one small block per ranked item. Under it are the title, the item and ranked counts, and when the list was last edited.
 - **Tap a card** to open the editor.
-- **Tap 🗑** on a card to delete the list. You are asked to confirm, because deletion cannot be undone.
+- **Tap ✕** (top-right of the thumbnail) to delete the list. You are asked to confirm, because deletion cannot be undone.
 - **New tier list** (the floating button) opens the create screen.
 - **States:**
-  - *Loading*: a spinner while saved lists are read.
-  - *Empty*: a friendly message with a "Create a tier list" button.
-  - *Error*: "Couldn't load your lists", with **Try again**. If the stored data is damaged, there is also **Start fresh (keeps a backup)**. See [Storage](#4-where-your-data-is-stored).
+  - _Loading_: a spinner while saved lists are read.
+  - _Empty_: a friendly message with a "Create a tier list" button.
+  - _Error_: "Couldn't load your lists", with **Try again**. If the stored data is damaged, there is also **Start fresh (keeps a backup)**. See [Storage](#4-where-your-data-is-stored).
 
 ### Create screen ("New tier list")
 
@@ -86,33 +66,36 @@ If you leave this screen after typing something, the app asks before discarding 
 
 The layout, from top to bottom:
 
-- **Header:** the list title, plus an **Options** button.
+- **Top:** the list title as a page heading, and an **Options** button in the navigation bar.
 - **Save indicator:** "Saving…", "✓ Saved on this device", or a red **"Couldn't save … Retry"** banner.
-- **Tier rows:** each row shows a colored label box with the tier name *in text* and an ✎ mark, followed by the items in that tier.
-- **＋ Add tier** below the tiers.
-- **Unranked tray**, fixed at the bottom, holding the items you haven't placed yet. It also has a **＋ Items** shortcut.
+- **Tier table:** full-width rows separated by black grid lines. Each row has:
+  - a pastel **label cell** with the tier name in black text,
+  - the row's items as **square tiles**,
+  - a black **control column** on the right: **⚙** opens row settings, **▲ / ▼** move the row up or down.
+- **＋ Add a row** below the table.
+- **Unranked pool**, fixed at the bottom (about two rows of tiles visible, scrollable), holding the items you haven't placed yet. It also has a **＋ Items** shortcut.
 
 **Moving items**
 
-- **Drag:** long-press an item for about a quarter of a second until it lifts, then move it. The tier under your finger highlights, and the floating chip shows "→ Tier S" (or "Release to cancel" when it is not over a target). Release to drop. Where you drop *within* a row sets the item's order.
+- **Drag:** long-press an item for about a quarter of a second until it lifts, then move it. The tier under your finger highlights, and the floating chip shows "→ Tier S" (or "Release to cancel" when it is not over a target). Release to drop. Where you drop _within_ a row sets the item's order.
 - If you drag near the **top or bottom edge** of the tier area, it **auto-scrolls**, so you can reach any tier.
 - **Tap instead of drag:** tap an item to open its sheet. **Move to** lists every tier plus Unranked, with the current one marked. You can rename or delete the item from the same sheet. This is also how screen-reader users move items, so dragging is never required.
 
 **Editing tiers**
 
-Tap a tier's label box to:
+Tap a row's **label cell** or its **⚙** to open the **Row settings** dialog. From there you can:
+
 - rename it (up to 12 characters; no two tiers can share a name),
-- pick a color from 10 named swatches (the name is read aloud and shown as "Selected: Mint"),
-- move it up or down,
+- pick a label background color from 12 named pastel swatches (the name is read aloud and shown as "Selected: Lime"),
 - delete it. The tier's items go back to Unranked, after a confirmation. A list always keeps at least one tier.
 
 **Options menu**
 
-- *Rename list*
-- *Add or edit items*: opens the Items screen
-- *Add a tier*: up to 12 tiers
-- *Reset all to Unranked*: asks for confirmation; your tiers are kept
-- *Delete list*: asks for confirmation
+- _Rename list_
+- _Add or edit items_: opens the Items screen
+- _Add a row_: up to 12 tiers
+- _Reset all to Unranked_: asks for confirmation; your tiers are kept
+- _Delete list_: asks for confirmation
 
 ### Items screen ("Items · ‹list›")
 
@@ -131,7 +114,7 @@ Tap a tier's label box to:
 
 - Tiers are always identified by their **text label**, never by color alone. Colors also have spoken names.
 - Every control has an accessible label. Items announce their location (for example "Mango, in tier S") and offer an "activate" action that opens the Move sheet.
-- Touch targets are at least 44 × 44 pt wherever possible. Text is dark on light colors throughout.
+- Touch targets are at least 44 × 44 pt wherever possible. Tier labels and tiles use black text on light colors; the rest of the app is light text on a dark background.
 
 ---
 
@@ -141,7 +124,7 @@ Tap a tier's label box to:
 - **Key:** `rankit.tierlists.v1`. It holds one JSON value: `{ "version": 1, "lists": [ ... ] }`.
 - **Backup key:** `rankit.tierlists.corrupt-backup`. It is only written when you choose **Start fresh** after a "damaged data" error. The unreadable data is copied there before the main key is cleared.
 - **Self-repair:** when lists load, each one is checked (`repairTierList`). References to items that don't exist are dropped. Duplicated placements keep the first one. Items that aren't placed anywhere go to Unranked, so nothing is lost.
-- **Uninstalling the app deletes all lists.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) *may* include app data, depending on the user's device settings. The app does not rely on that.
+- **Uninstalling the app deletes all lists.** "Clear data/storage" on Android does too. Nothing is synced or backed up to a server. Platform device backups (iCloud or Android Auto Backup) _may_ include app data, depending on the user's device settings. The app does not rely on that.
 - **Expo Go note:** while developing in Expo Go, data belongs to Expo Go's sandbox for this project. A standalone build starts with empty storage.
 
 ---
@@ -171,7 +154,7 @@ TierMaker/
     │   │   ├── drag-ghost.tsx     # floating chip that follows the finger
     │   │   ├── tier-row.tsx       # one tier: label box + items (a drop zone)
     │   │   ├── unranked-tray.tsx  # bottom tray (a drop zone)
-    │   │   └── editor-sheet.tsx   # editor bottom sheet: options, tier edit, item actions
+    │   │   └── editor-sheet.tsx   # editor dialog: options, row settings, item actions
     │   ├── ui/                    # generic UI: button, text-field, sheet, prompt-form,
     │   │                          #   text-prompt-sheet, state-view (loading/empty/error)
     │   ├── list-card.tsx          # Home list card
@@ -196,18 +179,18 @@ TierMaker/
 
 ### Which file controls what
 
-| Concern | File(s) |
-|---|---|
-| **Navigation and screen titles** | `src/app/_layout.tsx` (Stack + per-route options). Routes are the file paths under `src/app/`. |
-| **Home screen** | `src/app/index.tsx`, `src/components/list-card.tsx` |
-| **Create screen** | `src/app/new.tsx` |
-| **Editor screen** | `src/app/list/[id]/index.tsx` + everything in `src/components/editor/` |
-| **Items screen** | `src/app/list/[id]/items.tsx` |
-| **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts` |
-| **Validation rules** | `src/lib/validation.ts`, `src/constants/limits.ts` |
-| **Storage** | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves) |
-| **Drag and drop** | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx` |
-| **Styling** | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file. |
+| Concern                                                         | File(s)                                                                                               |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Navigation and screen titles**                                | `src/app/_layout.tsx` (Stack + per-route options). Routes are the file paths under `src/app/`.        |
+| **Home screen**                                                 | `src/app/index.tsx`, `src/components/list-card.tsx`                                                   |
+| **Create screen**                                               | `src/app/new.tsx`                                                                                     |
+| **Editor screen**                                               | `src/app/list/[id]/index.tsx` + everything in `src/components/editor/`                                |
+| **Items screen**                                                | `src/app/list/[id]/items.tsx`                                                                         |
+| **Tier-list logic** (move, add, remove, rename, reorder, reset) | `src/lib/tierlist.ts`                                                                                 |
+| **Validation rules**                                            | `src/lib/validation.ts`, `src/constants/limits.ts`                                                    |
+| **Storage**                                                     | `src/lib/storage.ts` (format and keys), `src/state/tier-lists-context.tsx` (when it saves)            |
+| **Drag and drop**                                               | `src/components/editor/drag-context.tsx`, `item-chip.tsx`, `drag-ghost.tsx`                           |
+| **Styling**                                                     | `src/constants/theme.ts` (tokens). Each component has its own `StyleSheet` at the bottom of its file. |
 
 ### How data flows
 
@@ -233,8 +216,8 @@ Screens never mutate lists directly. They pass a pure function from `lib/tierlis
 
 ### Change colors
 
-- **App UI:** edit `Colors` in `src/constants/theme.ts` (background, primary, danger, and so on). Every screen reads from it.
-- **Tier swatches:** edit `TIER_PALETTE` in `src/constants/tiers.ts`. Keep the colors **light**, because tier text is dark (`Colors.tierInk`). Give every swatch a `name`, since screen readers use it.
+- **App UI:** edit `Colors` in `src/constants/theme.ts` (page background, grid lines, row background, tile colors, the control column, primary, danger, and so on). Every screen reads from it. Tile and row sizes are `TILE_SIZE`, `TIER_LABEL_WIDTH` and `ROW_MIN_HEIGHT` in the same file.
+- **Tier swatches:** edit `TIER_PALETTE` in `src/constants/tiers.ts`. Keep the colors **light pastels**, because tier text is black (`Colors.tierInk`). Give every swatch a `name`, since screen readers use it.
 - **Splash and Android icon background:** `app.json` → `expo-splash-screen` plugin `backgroundColor`, and `android.adaptiveIcon.backgroundColor`.
 
 ### Change the default tiers
@@ -274,17 +257,17 @@ Example: a "Duplicate list" action.
 
 ## 8. Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| Expo Go says the project is incompatible | Install the Expo Go version for **SDK 58**, or use an emulator. Run `npx expo-doctor`. |
-| "Unable to resolve module …" after pulling changes | `npm install`, then `npx expo start -c` (clears the Metro cache). |
-| Version mismatch warnings | `npx expo install --fix` |
-| Dragging doesn't start | Hold the item still for about 0.25 s before moving. Moving immediately scrolls instead, which is intended. You can also tap the item and use **Move to**. |
-| The dragged chip appears offset from your finger | It positions relative to the editor's root view, measured on layout. Rotating the device or changing split-screen size mid-drag can cause a brief offset. Drop and try again. |
-| Edits show "Couldn't save … Retry" | Storage write failed (rare: full disk, OS restrictions). Free up space and tap **Retry**. Your changes are kept in memory meanwhile. |
-| Home shows "Saved data is damaged" | Tap **Try again**. If it persists, **Start fresh (keeps a backup)**. The old data stays under `rankit.tierlists.corrupt-backup` for manual recovery. |
-| Lint complains about `react-hooks/...` rules | These are React Compiler rules; see §7. |
-| Web: confirm dialogs look plain | Web uses the browser's `window.confirm`. This is intentional: React Native's `Alert` has no buttons on web. |
+| Problem                                            | Fix                                                                                                                                                                           |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Expo Go says the project is incompatible           | Install the Expo Go version for **SDK 58**, or use an emulator. Run `npx expo-doctor`.                                                                                        |
+| "Unable to resolve module …" after pulling changes | `npm install`, then `npx expo start -c` (clears the Metro cache).                                                                                                             |
+| Version mismatch warnings                          | `npx expo install --fix`                                                                                                                                                      |
+| Dragging doesn't start                             | Hold the item still for about 0.25 s before moving. Moving immediately scrolls instead, which is intended. You can also tap the item and use **Move to**.                     |
+| The dragged chip appears offset from your finger   | It positions relative to the editor's root view, measured on layout. Rotating the device or changing split-screen size mid-drag can cause a brief offset. Drop and try again. |
+| Edits show "Couldn't save … Retry"                 | Storage write failed (rare: full disk, OS restrictions). Free up space and tap **Retry**. Your changes are kept in memory meanwhile.                                          |
+| Home shows "Saved data is damaged"                 | Tap **Try again**. If it persists, **Start fresh (keeps a backup)**. The old data stays under `rankit.tierlists.corrupt-backup` for manual recovery.                          |
+| Lint complains about `react-hooks/...` rules       | These are React Compiler rules; see §7.                                                                                                                                       |
+| Web: confirm dialogs look plain                    | Web uses the browser's `window.confirm`. This is intentional: React Native's `Alert` has no buttons on web.                                                                   |
 
 ---
 
@@ -294,23 +277,23 @@ Example: a "Duplicate list" action.
 - **No sharing, export, or import** yet. Lists exist only on one device.
 - **One list at a time is edited.** There is no undo history, although Reset and the confirmations prevent accidents.
 - Drag-and-drop drops the item **where your finger is**. There is no animated "make room" preview inside rows; the target row highlights instead.
-- Auto-scroll works for the tier area. The Unranked tray scrolls normally but doesn't auto-scroll while dragging. It is capped at about 4 rows, so long unranked lists need a quick scroll before you pick up an item.
-- **Fixed light theme.** `userInterfaceStyle` is set to `light`, and dark mode is not implemented.
+- Auto-scroll works for the tier area. The Unranked pool scrolls normally but doesn't auto-scroll while dragging. It shows about 2 rows of tiles, so long unranked lists need a quick scroll before you pick up an item.
+- **Fixed dark theme.** `userInterfaceStyle` is set to `dark`, and there is no light mode.
 - **Template art:** the app icon and splash image are still the Expo template's. Replace them before publishing (§6).
 - Some template dependencies are unused (`expo-device`, `expo-symbols`, `expo-glass-effect`, `@expo/ui`, `expo-image`, `expo-web-browser`). They are harmless and were left so the template still builds as generated. Remove them with `npm uninstall` if you want a leaner install.
 - **Web works** (it bundles successfully) but is not the primary target. Drag-and-drop with a mouse uses the same long-press rule.
 
 ### Checks that were and weren't run
 
-| Check | Result |
-|---|---|
-| `npx tsc --noEmit` | ✅ passes |
-| `npx expo lint` (ESLint + React Compiler rules) | ✅ 0 errors, 0 warnings |
-| `npm test` (16 unit tests: moves, ordering, tiers, items, data repair, validation, duplicates, limits) | ✅ all pass |
-| `npx expo-doctor` | ✅ 20/20 checks |
-| `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle) | ✅ all three bundle |
-| **Running on a physical device or emulator** | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
-| Component/UI tests (Jest + Testing Library) | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested. |
+| Check                                                                                                  | Result                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx tsc --noEmit`                                                                                     | ✅ passes                                                                                                                                                                                                                                                                    |
+| `npx expo lint` (ESLint + React Compiler rules)                                                        | ✅ 0 errors, 0 warnings                                                                                                                                                                                                                                                      |
+| `npm test` (16 unit tests: moves, ordering, tiers, items, data repair, validation, duplicates, limits) | ✅ all pass                                                                                                                                                                                                                                                                  |
+| `npx expo-doctor`                                                                                      | ✅ 20/20 checks                                                                                                                                                                                                                                                              |
+| `npx expo export` for Android, iOS and web (full Metro + Babel + Reanimated/worklets bundle)           | ✅ all three bundle                                                                                                                                                                                                                                                          |
+| **Running on a physical device or emulator**                                                           | ❌ **Not run.** The build environment has no phone, emulator, or simulator. Gestures (long-press drag, auto-scroll), layout on specific screen sizes, and VoiceOver/TalkBack behavior were **not** tested interactively. Do a hands-on pass in Expo Go before relying on it. |
+| Component/UI tests (Jest + Testing Library)                                                            | Not set up, to keep dependencies minimal. Only the pure logic is unit-tested.                                                                                                                                                                                                |
 
 ---
 
@@ -323,4 +306,4 @@ Example: a "Duplicate list" action.
   - it measures drop zones only on layout, so they go stale inside a scrolling editor.
 - **Storage:** one AsyncStorage key with a versioned JSON envelope, autosaved through a serialized write queue. The newest snapshot always wins, writes never overlap, failures are reported, and nothing writes before a successful load.
 - **IDs:** `createId(prefix)` combines time, a counter, and randomness. IDs are created once and persisted, and they never change.
-- **One modal at a time:** the editor uses a single bottom sheet whose content switches (menu → rename → …). Stacking native modals is unreliable on iOS.
+- **One modal at a time:** the editor uses a single centered dialog whose content switches (menu → rename → …). Stacking native modals is unreliable on iOS.

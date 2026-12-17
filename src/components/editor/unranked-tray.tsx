@@ -1,13 +1,13 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors, Radius, Spacing, Type } from '@/constants/theme';
+import { Colors, Spacing, TILE_SIZE, Type } from '@/constants/theme';
 import { type TierList, UNRANKED } from '@/lib/types';
 
 import { useDrag } from './drag-context';
 import { ItemChip } from './item-chip';
 
-/** Fixed bottom tray holding items not yet placed in a tier. */
+/** Item pool under the tier table, holding items not yet placed in a tier. */
 export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems: () => void }) {
   const drag = useDrag();
   const insets = useSafeAreaInsets();
@@ -18,11 +18,11 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
     <View
       ref={(view) => drag.registerZone(UNRANKED, view)}
       collapsable={false}
-      style={[styles.tray, { paddingBottom: Math.max(insets.bottom, Spacing.md) }, isHover && styles.trayHover]}
+      style={[styles.tray, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }, isHover && styles.trayHover]}
     >
       <View style={styles.header}>
         <Text style={styles.title} accessibilityRole="header">
-          Unranked <Text style={styles.count}>· {ids.length}</Text>
+          Unranked · {ids.length}
         </Text>
         <Text
           style={styles.add}
@@ -46,7 +46,7 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
               ? 'No items yet. Tap “＋ Items” to add some.'
               : isHover
                 ? 'Drop here to unrank'
-                : '🎉 Everything is ranked! Drag items here to unrank them.'}
+                : 'Everything is ranked. Drag items here to unrank them.'}
           </Text>
         ) : (
           ids.map((id) => {
@@ -61,21 +61,19 @@ export function UnrankedTray({ list, onAddItems }: { list: TierList; onAddItems:
 
 const styles = StyleSheet.create({
   tray: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: Colors.background,
     borderTopWidth: 2,
-    borderColor: Colors.border,
-    borderTopLeftRadius: Radius.lg + 4,
-    borderTopRightRadius: Radius.lg + 4,
-    paddingTop: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    gap: Spacing.sm,
+    borderColor: Colors.grid,
+    paddingTop: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    gap: Spacing.xs,
   },
-  trayHover: { borderColor: Colors.dropHighlight, backgroundColor: Colors.primarySoft },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { ...Type.heading, color: Colors.ink },
-  count: { color: Colors.inkMuted, fontWeight: '600' },
+  trayHover: { backgroundColor: Colors.surface, borderColor: Colors.dropHighlight },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },
+  title: { ...Type.small, color: Colors.inkMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   add: { ...Type.label, color: Colors.primary, paddingVertical: Spacing.xs, paddingHorizontal: Spacing.sm },
-  scroll: { maxHeight: 168 },
-  items: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, paddingBottom: Spacing.xs, minHeight: 48 },
-  empty: { ...Type.small, color: Colors.inkMuted, paddingVertical: Spacing.sm },
+  // Two rows of tiles visible; scroll for more.
+  scroll: { maxHeight: TILE_SIZE * 2 + 6 },
+  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, minHeight: TILE_SIZE },
+  empty: { ...Type.small, color: Colors.inkMuted, paddingVertical: Spacing.md, paddingHorizontal: 2 },
 });
